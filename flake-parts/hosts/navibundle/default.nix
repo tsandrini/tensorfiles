@@ -99,6 +99,7 @@ in
     services.wivrn = {
       enable = true;
       gpu = "1002:7550"; # RX 9070 XT; the Radeon 610M iGPU shares the vendor id
+      usb.enable = true;
     };
 
     # NOTE: no remote-builders client here -- binfmt aarch64 on 16 Zen 5 cores
