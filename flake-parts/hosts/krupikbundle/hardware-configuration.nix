@@ -154,6 +154,25 @@
     };
   };
 
+  # NOTE: niri frees dropped client buffers only when it renders, so with the
+  # outputs off it holds VRAM for days; a screencopy renders (niri-wm/niri#3295)
+  systemd.user.services.niri-render-flush = {
+    description = "Make niri render once to free buffers held while outputs are off";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${lib.getExe pkgs.grim} -s 0.02 /dev/null";
+      TimeoutStartSec = "30s";
+    };
+  };
+  systemd.user.timers.niri-render-flush = {
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    timerConfig = {
+      OnActiveSec = "5min";
+      OnUnitActiveSec = "5min";
+    };
+  };
+
   # 8 GiB swapfile on the LUKS-backed root (no hibernation: the box never sleeps)
   swapDevices = [
     {
