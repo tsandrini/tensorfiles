@@ -96,7 +96,9 @@ in
       # NOTE: the database's nightly copies, the collectors' Claude Code
       # state (sessions, prompt history; plain files outside the database),
       # the workspace repositories (sync.directory/workspace) and the
-      # published reports (plain HTML files outside the database)
+      # published reports (plain HTML files outside the database). Not the
+      # files attached to prompts (attachments.directory): they are dropped
+      # after 30 days anyway and the sessions keep what Claude read
       tensorfiles.services.backup.restic.paths = with config.services.ccdash-hub; [
         backup.directory
         sync.directory

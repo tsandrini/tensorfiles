@@ -103,6 +103,40 @@ in
       '';
     };
 
+    attachments.enable = mkOption {
+      type = types.bool;
+      default = true;
+      description = ''
+        Whether the files attached to prompts in the ccdash panel (photos,
+        screenshots, documents) are fetched to this machine for its
+        sessions, and Claude Code may read them there without asking.
+      '';
+    };
+
+    transcribe = {
+      enable = mkEnableOption ''
+        putting recordings into words on this machine with whisper.cpp:
+        the panel's dictation, and what is said in recordings and videos
+        attached to a prompt. Fetches the model (466 MB) and wants a
+        processor with some cores, so it is for the desktops
+      '';
+
+      language = mkOption {
+        type = types.str;
+        default = "auto";
+        example = "cs";
+        description = ''
+          The language spoken, as whisper names it; `auto` tells from the
+          first seconds, which goes wrong more often on a short sentence.
+        '';
+      };
+    };
+
+    video.enable = mkEnableOption ''
+      cutting still frames with ffmpeg from videos attached to a prompt in
+      the panel, which Claude cannot watch
+    '';
+
     power.lock = mkOption {
       type = types.bool;
       default = true;
@@ -218,6 +252,13 @@ in
         hub.url = _ cfg.hub.url;
         hub.tokenFile = _ config.age.secrets."${tokenSecret}".path;
         sync.enable = _ cfg.sync.enable;
+        settings.attachments.enable = _ cfg.attachments.enable;
+        claudeCode.attachments.enable = _ cfg.attachments.enable;
+        transcribe = {
+          enable = _ cfg.transcribe.enable;
+          language = _ cfg.transcribe.language;
+        };
+        video.enable = _ cfg.video.enable;
         power = {
           suspend = _ cfg.power.suspend;
           lock = _ cfg.power.lock;
