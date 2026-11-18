@@ -110,6 +110,7 @@ in
 
     # -- system --
     system_impermanence = importApply ./system/impermanence.nix { inherit localFlake inputs; };
+    system_oom-killer = importApply ./system/oom-killer.nix { inherit localFlake; };
     system_users = importApply ./system/users.nix {
       inherit localFlake;
       inherit (config.agenix) secretsPath pubkeys;

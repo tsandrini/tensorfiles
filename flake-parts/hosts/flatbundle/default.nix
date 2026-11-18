@@ -84,6 +84,11 @@ in
     # NOTE: required for optical media (external DVD drive)
     security.hardening.base.allowedKernelModules = [ "udf" ];
 
+    system.oom-killer = {
+      enable = true;
+      notifications = true;
+    };
+
     security.agenix.enable = true;
     networking.ssh-aliases.enable = true;
 

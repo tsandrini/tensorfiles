@@ -88,6 +88,11 @@ in
     networking.ssh-aliases.enable = true;
     security.hardening.desktop.enable = true;
 
+    system.oom-killer = {
+      enable = true;
+      notifications = true;
+    };
+
     security.agenix.enable = true;
 
     # backup admin like flatbundle/navibundle (owner's call 2026-10-29): the
