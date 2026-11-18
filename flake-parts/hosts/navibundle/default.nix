@@ -246,7 +246,7 @@ in
       programs.evnia-panel.enable = true;
       programs.wayvr = {
         enable = true;
-        outputScales."DP-1" = 1.5; # Evnia: 4K is too dense for the headset
+        dmsProfile = "VR";
       };
       programs.dank-calendar.enable = true;
       profiles.graphical-dms-niri.enable = true;
