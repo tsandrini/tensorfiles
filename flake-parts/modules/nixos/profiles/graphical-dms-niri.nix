@@ -32,6 +32,45 @@ let
 
   cfg = config.tensorfiles.profiles.graphical-dms-niri;
   _ = mkOverrideAtProfileLevel;
+
+  # NOTE: after a reboot only ssh works (Sunshine needs the session); greetd
+  # serves any client on its socket and kills the greeter 5 s after start_session
+  greetd-login = pkgs.writeShellApplication {
+    name = "greetd-login";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.systemd
+    ];
+    text = ''
+      shopt -s nullglob
+      socks=(/run/greetd-*.sock)
+      if [ "''${#socks[@]}" -ne 1 ]; then
+        echo "greetd-login: expected one greetd socket in /run, found ''${#socks[@]}" >&2
+        exit 1
+      fi
+
+      # NOTE: same command + env as the DMS greeter's Greetd.launch
+      if ! ${config.security.wrapperDir}/sudo -u ${config.services.greetd.settings.default_session.user} \
+        ${pkgs.coreutils}/bin/env GREETD_SOCK="''${socks[0]}" \
+        ${config.services.greetd.package}/bin/agreety --max-failures 3 \
+        --cmd "env XDG_SESSION_TYPE=wayland niri-session"; then
+        echo "greetd-login: login failed; if greetd said 'a session is already being configured', run 'sudo systemctl restart greetd' and retry" >&2
+        exit 1
+      fi
+
+      # agreety exits 0 after its last failed attempt too
+      for _ in $(seq 15); do
+        id=$(loginctl show-seat seat0 -p ActiveSession --value)
+        if [ -n "$id" ] && [ "$(loginctl show-session "$id" -p Class --value)" = user ]; then
+          echo "greetd-login: session $id ($(loginctl show-session "$id" -p Name --value)) is active on seat0"
+          exit 0
+        fi
+        sleep 1
+      done
+      echo "greetd-login: no user session active on seat0 after 15 s, check 'loginctl'" >&2
+      exit 1
+    '';
+  };
 in
 {
   options.tensorfiles.profiles.graphical-dms-niri = {
@@ -85,6 +124,7 @@ in
         # -- DMS + NIRI stuff --
         pkgs.i2c-tools # Set of I2C tools for Linux
         pkgs.seahorse # Application for managing encryption keys and passwords in the GnomeKeyring
+        greetd-login # Log into the graphical session from ssh (`ssh -t <host> greetd-login`)
         # xwayland-satellite # Xwayland outside your Wayland compositor
       ];
 
