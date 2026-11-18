@@ -26,44 +26,57 @@ let
     mkOption
     mkPackageOption
     types
-    literalExpression
-    concatStrings
-    mapAttrsToList
     escapeShellArg
     ;
   inherit (localFlake.lib.modules) isModuleLoadedAndEnabled;
 
   cfg = config.tensorfiles.hm.programs.wayvr;
 
-  niriCheck = isModuleLoadedAndEnabled config "tensorfiles.hm.programs.niri-flake";
-  scaled = cfg.outputScales != { };
-
-  setScale = output: scale: ''
-    if cur=$(niri msg --json outputs | jq -er --arg o ${escapeShellArg output} '.[$o].logical.scale'); then
-      prev[${escapeShellArg output}]=$cur
-      niri msg output ${escapeShellArg output} scale ${builtins.toJSON scale}
-    fi
-  '';
+  dmsCheck = isModuleLoadedAndEnabled config "tensorfiles.hm.programs.dank-material-shell";
+  profiled = cfg.dmsProfile != null;
 
   launcher = pkgs.writeShellApplication {
     name = "wayvr-session";
     runtimeInputs = [
-      config.tensorfiles.hm.programs.niri-flake.package
-      pkgs.jq
+      config.programs.dank-material-shell.package
+      pkgs.coreutils
+      pkgs.gnugrep
+      pkgs.gnused
       cfg.package
     ];
     text = ''
-      declare -A prev=()
-      restore() {
-        for output in "''${!prev[@]}"; do
-          niri msg output "$output" scale "''${prev[$output]}" || true
-        done
-      }
-      trap restore EXIT
+      profile=${escapeShellArg cfg.dmsProfile}
 
-      # NOTE: before WayVR starts, it breaks on output changes while running
-      ${concatStrings (mapAttrsToList setScale cfg.outputScales)}
-      if [ "''${#prev[@]}" -gt 0 ]; then sleep 1; fi
+      status=$(dms ipc call outputs status 2>/dev/null) || status=""
+      auto=$(sed -n 's/^auto: //p' <<<"$status")
+      prev=$(sed -n 's/^active: //p' <<<"$status")
+
+      restore() {
+        if [ "$auto" = on ]; then
+          dms ipc call outputs toggleAuto >/dev/null || true
+        elif [ -n "$prev" ] && [ "$prev" != none ] && [ "$prev" != "$profile" ]; then
+          dms ipc call outputs setProfile "$prev" >/dev/null || true
+        fi
+      }
+
+      if [ -n "$status" ]; then
+        trap restore EXIT
+        # NOTE: setProfile is refused while DMS selects profiles automatically
+        if [ "$auto" = on ]; then
+          dms ipc call outputs toggleAuto >/dev/null || true
+        fi
+        # NOTE: before WayVR starts, it breaks on output changes while running;
+        # setProfile answers before DMS has written the layout and niri reloaded
+        if dms ipc call outputs setProfile "$profile" | grep -q PROFILE_SET_SUCCESS; then
+          for _ in $(seq 20); do
+            dms ipc call outputs status | grep -qxF "active: $profile" && break
+            sleep 0.5
+          done
+          sleep 2
+        else
+          echo "wayvr-session: DMS display profile '$profile' was not applied" >&2
+        fi
+      fi
 
       wayvr "$@"
     '';
@@ -72,7 +85,7 @@ let
   desktopItem = pkgs.makeDesktopItem {
     name = "wayvr-session";
     desktopName = "WayVR";
-    comment = "Desktop in VR, with the outputs rescaled while it runs";
+    comment = "Desktop in VR, in its own DMS display profile while it runs";
     exec = "wayvr-session";
     icon = "wayvr";
     categories = [
@@ -84,7 +97,7 @@ let
   };
 
   # upstream's entry swapped for the wrapper's, so launchers list WayVR once
-  scaledPackage = pkgs.symlinkJoin {
+  profiledPackage = pkgs.symlinkJoin {
     name = "wayvr-session";
     paths = [
       cfg.package
@@ -111,17 +124,21 @@ in
 
     package = mkPackageOption pkgs "wayvr" { };
 
-    outputScales = mkOption {
-      type = types.attrsOf types.numbers.positive;
-      default = { };
-      example = literalExpression ''{ "DP-1" = 1.5; }'';
+    dmsProfile = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "VR";
       description = ''
-        niri output scales to apply while WayVR runs, by connector name. A
-        desktop that is readable on a monitor tends to be far too dense for
-        a headset's pixels, and WayVR can't follow output changes made while
-        it runs, so the launcher sets these before it starts and restores the
-        previous scales when it exits. Outputs that aren't connected are
-        skipped. Requires `tensorfiles.hm.programs.niri-flake`; when empty,
+        DankMaterialShell display profile to switch to while WayVR runs, by
+        name (create it in DMS's display settings). A desktop that reads well
+        on a monitor is usually too dense for a headset, and WayVR can't
+        follow output changes made while it runs, so the launcher turns DMS's
+        automatic profile selection off, activates this profile and waits for
+        it before WayVR starts. On exit it restores the previous profile, or
+        automatic selection if that was on. Display changes made in DMS while
+        WayVR runs still break its screens until it restarts.
+
+        Requires `tensorfiles.hm.programs.dank-material-shell`; when `null`,
         upstream's plain launcher entry is installed instead.
       '';
     };
@@ -130,12 +147,12 @@ in
   config = mkIf cfg.enable {
     assertions = [
       {
-        assertion = !scaled || niriCheck;
-        message = "tensorfiles.hm.programs.wayvr.outputScales rescales through niri and needs tensorfiles.hm.programs.niri-flake.";
+        assertion = !profiled || dmsCheck;
+        message = "tensorfiles.hm.programs.wayvr.dmsProfile switches DMS display profiles and needs tensorfiles.hm.programs.dank-material-shell.";
       }
     ];
 
-    home.packages = [ (if scaled then scaledPackage else cfg.package) ];
+    home.packages = [ (if profiled then profiledPackage else cfg.package) ];
   };
 
   meta.maintainers = with localFlake.lib.maintainers; [ tsandrini ];
