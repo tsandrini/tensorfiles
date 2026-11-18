@@ -5,6 +5,9 @@
   (`direnv allow` first time / after .envrc changes).
 - One-off tools not in the project's deps: `nix run nixpkgs#<pkg>` or
   `, <cmd>` — never modify the project's dev environment for them.
+- Never give a process host-level access on a workstation (privileged
+  containers, host devices or namespaces, system mounts or services)
+  without asking first.
 
 ## Temporary files
 
