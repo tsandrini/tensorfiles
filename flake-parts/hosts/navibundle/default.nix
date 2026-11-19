@@ -276,6 +276,7 @@ in
       security.agenix.enable = true;
       programs.editors.emacs-doom.enable = true;
       services.keepassxc.enable = true;
+      services.wivrn-steam-apps.enable = true;
       services.ccdash = {
         enable = true;
         power.suspend = true;
