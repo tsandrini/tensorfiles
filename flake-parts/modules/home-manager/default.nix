@@ -108,6 +108,7 @@ in
     services_dunst = importApply ./services/dunst.nix { inherit localFlake; };
     services_keepassxc = importApply ./services/keepassxc.nix { inherit localFlake; };
     services_pywalfox-native = importApply ./services/pywalfox-native.nix { inherit localFlake; };
+    services_wivrn-steam-apps = importApply ./services/wivrn-steam-apps { inherit localFlake; };
     services_x11_picom = importApply ./services/x11/picom.nix { inherit localFlake; };
     services_x11_redshift = importApply ./services/x11/redshift.nix { inherit localFlake; };
     services_x11_window-managers_xmonad = importApply ./services/x11/window-managers/xmonad {
