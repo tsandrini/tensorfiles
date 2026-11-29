@@ -62,13 +62,16 @@ it. You never make one, and nothing you do reaches a remote.
 
 Change a repository in a worktree, never in its base checkout. Per task,
 one worktree for each repository you change, the same `<task>` name in
-all of them: `cd <repo> && git worktree add .claude/worktrees/<task> -b
-<task>` (no `-b` when the branch exists). It is a fresh checkout:
-`direnv allow` there and install what the build needs. Run the git
-commands that change state from inside it (`cd`), keep `git -C` for
-reads. When done, leave it uncommitted and say where it is: I review,
-commit there and merge. Repositories for tests come from the project's
-fixture builder, never from a `git commit` of yours.
+all of them: the `worktree_new` tool, or `ccdash worktree new <repo>
+<task>` (by hand: `git worktree add .claude/worktrees/<task> -b <task>`
+in the repository). It lands at `<repo>/.claude/worktrees/<task>` with
+the ignored files it needs; install what the build needs there. Stay in
+the directory you started in and work under that path: do not move the
+session with `EnterWorktree`. Run the git commands that change state
+from inside the worktree (`cd`), keep `git -C` for reads. When done,
+leave it uncommitted and say where it is: I review, commit there and
+merge. Repositories for tests come from the project's fixture builder,
+never from a `git commit` of yours.
 
 When a task ends at "now commit this", print the exact commands for me
 and stop — do not offer or ask to run them. Per commit, a

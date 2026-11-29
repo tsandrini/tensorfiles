@@ -80,6 +80,8 @@ in
         settings = {
           host = hostName;
           store.retention_days = 90;
+          # NOTE: sessions start with the worktree tools named (CLAUDE.md, "Git")
+          knowledge.worktrees = true;
           workspaces.dirs = map (w: "/home/tsandrini/ProjectBundle/${w}") [
             "meteopress"
             "PesekMudra"
