@@ -314,44 +314,132 @@ in
           # NOTE: transcript/session-data retention (default 30d)
           cleanupPeriodDays = _ 365;
 
-          # NOTE: enforces the git-readonly rule from CLAUDE.md; `git add` /
-          # `git restore` intentionally absent — staging is granted per-repo
+          # NOTE: worktrees start from the local HEAD (unpushed commits and
+          # feature branches included), not from origin's default branch
+          worktree.baseRef = _ "head";
+
+          # NOTE: git tiers of CLAUDE.md, usual command forms only. No allow
+          # list: ccdash adds to it at default priority, which drops one here
           permissions.deny = _ [
+            # commits, under any name
             "Bash(git commit:*)"
-            "Bash(git push:*)"
-            "Bash(git pull:*)"
-            "Bash(git fetch:*)"
-            "Bash(git checkout:*)"
-            "Bash(git switch:*)"
-            "Bash(git merge:*)"
+            "Bash(git commit-tree:*)"
             "Bash(git rebase:*)"
-            "Bash(git reset:*)"
-            # NOTE: every state-changing stash form; `list` and `show` stay allowed
-            "Bash(git stash)"
-            "Bash(git stash -:*)"
-            "Bash(git stash push:*)"
-            "Bash(git stash save:*)"
-            "Bash(git stash pop:*)"
-            "Bash(git stash apply:*)"
-            "Bash(git stash drop:*)"
-            "Bash(git stash clear:*)"
-            "Bash(git stash branch:*)"
-            "Bash(git stash store:*)"
-            "Bash(git stash create:*)"
-            "Bash(git tag:*)"
             "Bash(git cherry-pick:*)"
             "Bash(git revert:*)"
-            "Bash(git clean:*)"
+            "Bash(git am:*)"
+            "Bash(git tag:*)"
+            "Bash(git filter-branch:*)"
+            "Bash(git filter-repo:*)"
+            "Bash(git push:*)"
+            # NOTE: an option before the subcommand passes the rules above;
+            # this also refuses `git -C <dir> stash push`: run it from inside
+            "Bash(git -C * commit*)"
+            "Bash(git -c * commit*)"
+            "Bash(git --git-dir* commit*)"
+            "Bash(git -C * push*)"
+            "Bash(git -c * push*)"
+            "Bash(git --git-dir* push*)"
+            "Bash(git -C * tag*)"
+            # config and remotes; a positional `git config <key> <value>`
+            # cannot be told from a read and is left to CLAUDE.md
+            "Bash(git config set:*)"
+            "Bash(git config unset:*)"
+            "Bash(git config edit:*)"
+            "Bash(git config rename-section:*)"
+            "Bash(git config remove-section:*)"
+            "Bash(git config* --add*)"
+            "Bash(git config* --unset*)"
+            "Bash(git config* --replace-all*)"
+            "Bash(git config* --edit*)"
+            "Bash(git remote add:*)"
+            "Bash(git remote set-url:*)"
+            "Bash(git remote remove:*)"
+            "Bash(git remote rm:*)"
+            "Bash(git remote rename:*)"
+            # forge writes
             "Bash(gh pr create:*)"
             "Bash(gh pr merge:*)"
             "Bash(gh pr close:*)"
+            "Bash(gh pr reopen:*)"
+            "Bash(gh pr comment:*)"
+            "Bash(gh pr review:*)"
+            "Bash(gh pr edit:*)"
+            "Bash(gh pr ready:*)"
+            "Bash(gh issue create:*)"
+            "Bash(gh issue close:*)"
+            "Bash(gh issue reopen:*)"
+            "Bash(gh issue comment:*)"
+            "Bash(gh issue edit:*)"
+            "Bash(gh issue delete:*)"
+            "Bash(gh release create:*)"
+            "Bash(gh release edit:*)"
+            "Bash(gh release delete:*)"
+            "Bash(gh release upload:*)"
+            "Bash(gh repo create:*)"
             "Bash(gh repo delete:*)"
+            "Bash(gh repo edit:*)"
+            "Bash(gh repo rename:*)"
+            "Bash(gh repo archive:*)"
+            "Bash(gh repo fork:*)"
+            "Bash(gh repo sync:*)"
+            "Bash(gh workflow run:*)"
+            "Bash(gh run rerun:*)"
+            "Bash(gh run cancel:*)"
+            "Bash(gh secret set:*)"
+            "Bash(gh secret delete:*)"
+            "Bash(gh variable set:*)"
+            "Bash(gh variable delete:*)"
+            "Bash(gh auth token:*)"
+            "Bash(gh auth login:*)"
+            "Bash(gh auth logout:*)"
+            "Bash(gh auth refresh:*)"
+            "Bash(gh auth setup-git:*)"
+            # NOTE: `gh api` writes when it is given a method or a field
+            "Bash(gh api* -X*)"
+            "Bash(gh api* --method*)"
+            "Bash(gh api* -f*)"
+            "Bash(gh api* -F*)"
+            "Bash(gh api* --field*)"
+            "Bash(gh api* --raw-field*)"
+            "Bash(gh api* --input*)"
             # NOTE: secret hygiene — env files & decrypted agenix paths never
             # enter context (`.envrc` deliberately NOT matched)
             "Read(**/.env)"
             "Read(**/.env.*)"
             "Read(/run/agenix/**)"
             "Read(/run/user/*/agenix/**)"
+          ];
+
+          # NOTE: asked in every mode, auto included; an ask rule wins over
+          # any allow rule that also matches
+          permissions.ask = _ [
+            # no commit may come out of these: fast-forward or `--no-commit`
+            "Bash(git merge:*)"
+            "Bash(git pull:*)"
+            # sessions never commit, so uncommitted work is the only copy
+            "Bash(git reset:*)"
+            "Bash(git restore:*)"
+            "Bash(git checkout:*)"
+            "Bash(git clean:*)"
+            "Bash(git stash pop:*)"
+            "Bash(git stash drop:*)"
+            "Bash(git stash clear:*)"
+            "Bash(git branch* -D*)"
+            "Bash(git branch* -M*)"
+            "Bash(git branch* -C*)"
+            "Bash(git branch* -f*)"
+            "Bash(git branch* --force*)"
+            "Bash(git switch* -C*)"
+            "Bash(git switch* -f*)"
+            "Bash(git switch* --force*)"
+            "Bash(git switch* --discard-changes*)"
+            "Bash(git worktree remove* -f*)"
+            "Bash(git worktree remove* --force*)"
+            "Bash(git update-ref:*)"
+            "Bash(git reflog expire:*)"
+            "Bash(git reflog delete:*)"
+            "Bash(git prune:*)"
           ];
         };
       };
@@ -363,6 +451,16 @@ in
       };
 
     }
+    # |----------------------------------------------------------------------| #
+    (mkIf config.programs.git.enable {
+      # NOTE: session worktrees + the line Claude Code adds itself; `force`
+      # as the file exists unmanaged wherever Claude Code already ran
+      programs.git.ignores = _ [
+        "**/.claude/worktrees/"
+        "**/.claude/settings.local.json"
+      ];
+      xdg.configFile."git/ignore".force = _ true;
+    })
     # |----------------------------------------------------------------------| #
     (mkIf cfg.extraPackages.enable {
       home.packages = [

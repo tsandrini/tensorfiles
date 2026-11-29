@@ -14,8 +14,8 @@
 - Throwaway files (intermediate outputs, scripts, scraped data): use the
   session scratchpad directory.
 - Files that must live in the project tree (e.g. assets referenced by
-  relative path): `.claude-tmp/` at the project root. Never loose files
-  in the repo root.
+  relative path): `.claude-tmp/` at the root of the checkout you work
+  in. Never loose files in the repo root.
 
 ## Reports & page-shaped output
 
@@ -40,19 +40,43 @@
   `claude-in-chrome` skill. If the Playwright MCP is missing or
   misbehaving, stop and tell me — I will fix the deployment.
 
-## Git — read-only
+## Git — commits and remotes are mine, local state is yours
 
-Never change git state: no add/commit/push/pull/fetch/checkout/branch/
-merge/rebase/reset/stash/tag, no state-mutating `gh`. Read-only
-inspection (status, diff, log, show, blame) is fine. When a task ends at
-"now commit this", print the exact commands for me and stop — do not
-offer or ask to run them. (Deny rules in settings enforce this; this
-note is the why.)
+A commit carries my signature: it says I read the change and answer for
+it. You never make one, and nothing you do reaches a remote.
 
-Commit commands: per commit, a `git add <paths>` line, then a single-line
-`git commit -m "<subject>"` (trailers via `--trailer`). Never
-`git commit -- <paths>`, `$'…'` quoting or `\` continuations; every line
-must replay on its own from my shell history.
+- **Never:** `commit` and whatever makes a commit (a merge that is not a
+  fast-forward, `rebase`, `cherry-pick`, `revert`, `am`, `commit-tree`),
+  signing, tags, `push`, writes through `gh` or a forge API, changes to
+  git config, hooks or remotes. Deny rules in settings catch the usual
+  forms; a wrapped or scripted form is forbidden all the same.
+- **With a permission prompt:** a fast-forward `merge` or `pull`, a merge
+  prepared with `--no-commit`, and whatever discards uncommitted work:
+  `reset`, `restore`, `checkout`, `clean`, `stash pop|drop|clear`,
+  `branch -D|-f`, a forced `switch` or `worktree remove`. Nothing gets
+  committed on your side, so uncommitted work is the only copy.
+- **Free:** reads, `fetch`, creating and switching branches
+  (`git switch`), worktrees, clones, staging (`git add`, `-N` for
+  flakes), `stash push -m <label>` and `stash apply <ref>` (the stash
+  stack is shared: label yours, leave the others alone).
+
+Change a repository in a worktree, never in its base checkout. Per task,
+one worktree for each repository you change, the same `<task>` name in
+all of them: `cd <repo> && git worktree add .claude/worktrees/<task> -b
+<task>` (no `-b` when the branch exists). It is a fresh checkout:
+`direnv allow` there and install what the build needs. Run the git
+commands that change state from inside it (`cd`), keep `git -C` for
+reads. When done, leave it uncommitted and say where it is: I review,
+commit there and merge. Repositories for tests come from the project's
+fixture builder, never from a `git commit` of yours.
+
+When a task ends at "now commit this", print the exact commands for me
+and stop — do not offer or ask to run them. Per commit, a
+`git -C <worktree> add <paths>` line, then a single-line
+`git -C <worktree> commit -m "<subject>"` (trailers via `--trailer`),
+and last the line that lands the branch. Never `git commit -- <paths>`,
+`$'…'` quoting or `\` continuations; every line must replay on its own
+from my shell history.
 
 ## Workflow
 
