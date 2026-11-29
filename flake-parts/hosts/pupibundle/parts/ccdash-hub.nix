@@ -77,6 +77,8 @@ in
         # NOTE: ~/ProjectBundle of the workstations as bare repositories under
         # sync.directory/workspace (restic covers it); git enters the closure here
         workspace.enable = true;
+        # NOTE: the worktrees of sessions travel as units of their own, removal included
+        worktrees.sync = true;
         settings = {
           host = hostName;
           store.retention_days = 90;

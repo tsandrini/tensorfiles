@@ -177,9 +177,9 @@ in
         (`<repository>/.claude/worktrees/<name>`) travel to the other
         workstations as units of their own of the workspace sync, with
         their uncommitted files, staged state and branch (ccdash H16.4).
-        The hub needs `services.ccdash-hub.worktrees.sync` too. Off until
-        removal travels as well: a worktree removed here stays on the
-        other machines.
+        One removed on a workstation is removed on the others too, each
+        copy once nothing is lost with it. The hub needs
+        `services.ccdash-hub.worktrees.sync` too.
       '';
     };
 

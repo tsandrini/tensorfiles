@@ -280,6 +280,7 @@ in
       services.ccdash = {
         enable = true;
         power.suspend = true;
+        worktrees.sync = true;
         # NOTE: dictation in the panel and the words and frames of attached
         # recordings and videos are made here (whisper.cpp, ffmpeg)
         transcribe.enable = true;

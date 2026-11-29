@@ -252,6 +252,7 @@ in
       services.ccdash = {
         enable = true;
         power.suspend = true;
+        worktrees.sync = true;
       };
 
       programs.claude-code = {
