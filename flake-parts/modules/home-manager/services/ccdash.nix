@@ -169,6 +169,20 @@ in
       '';
     };
 
+    worktrees.sync = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Whether the worktrees of sessions
+        (`<repository>/.claude/worktrees/<name>`) travel to the other
+        workstations as units of their own of the workspace sync, with
+        their uncommitted files, staged state and branch (ccdash H16.4).
+        The hub needs `services.ccdash-hub.worktrees.sync` too. Off until
+        removal travels as well: a worktree removed here stays on the
+        other machines.
+      '';
+    };
+
     workspace = {
       enable = mkOption {
         type = types.bool;
@@ -263,6 +277,7 @@ in
           suspend = _ cfg.power.suspend;
           lock = _ cfg.power.lock;
         };
+        worktrees.sync = _ cfg.worktrees.sync;
         workspace = {
           enable = _ cfg.workspace.enable;
           root = _ "~/ProjectBundle";
