@@ -253,6 +253,7 @@ in
         enable = true;
         power.suspend = true;
         worktrees.sync = true;
+        shells.enable = true;
       };
 
       programs.claude-code = {

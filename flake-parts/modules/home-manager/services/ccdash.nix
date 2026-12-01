@@ -183,6 +183,19 @@ in
       '';
     };
 
+    shells.enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Whether this workstation keeps shells for the hub's panel: a
+        terminal next to a session and on the Terminals page, and Run on
+        the commands Claude suggests, which puts each at the prompt unsent
+        (ccdash H18). tmux keeps them, so they outlive the browser and a
+        restart of the collector. Whoever holds a token of the panel has a
+        shell as this user with it.
+      '';
+    };
+
     workspace = {
       enable = mkOption {
         type = types.bool;
@@ -278,6 +291,7 @@ in
           lock = _ cfg.power.lock;
         };
         worktrees.sync = _ cfg.worktrees.sync;
+        shells.enable = _ cfg.shells.enable;
         workspace = {
           enable = _ cfg.workspace.enable;
           root = _ "~/ProjectBundle";
