@@ -33,6 +33,28 @@ let
   cfg = config.tensorfiles.profiles.graphical-dms-niri;
   _ = mkOverrideAtProfileLevel;
 
+  # NOTE: logind resets the VT (text mode, K_UNICODE) when the killed greeter's
+  # session ends; niri must take control after that or keys reach the console
+  greetd-niri-session = pkgs.writeShellApplication {
+    name = "greetd-niri-session";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.jq
+      pkgs.systemd
+    ];
+    text = ''
+      for _ in $(seq 150); do
+        if ! loginctl list-sessions --json=short | jq -e 'any(.[]; .class == "greeter")' >/dev/null; then
+          exec env XDG_SESSION_TYPE=wayland niri-session
+        fi
+        sleep 0.1
+      done
+      echo "greeter session still present after 15 s, starting niri anyway" |
+        systemd-cat -t greetd-niri-session -p warning
+      exec env XDG_SESSION_TYPE=wayland niri-session
+    '';
+  };
+
   # NOTE: after a reboot only ssh works (Sunshine needs the session); greetd
   # serves any client on its socket and kills the greeter 5 s after start_session
   greetd-login = pkgs.writeShellApplication {
@@ -49,11 +71,12 @@ let
         exit 1
       fi
 
-      # NOTE: same command + env as the DMS greeter's Greetd.launch
+      # NOTE: same command + env as the DMS greeter's Greetd.launch, but started
+      # only once the greeter's session is gone
       if ! ${config.security.wrapperDir}/sudo -u ${config.services.greetd.settings.default_session.user} \
         ${pkgs.coreutils}/bin/env GREETD_SOCK="''${socks[0]}" \
         ${config.services.greetd.package}/bin/agreety --max-failures 3 \
-        --cmd "env XDG_SESSION_TYPE=wayland niri-session"; then
+        --cmd ${lib.getExe greetd-niri-session}; then
         echo "greetd-login: login failed; if greetd said 'a session is already being configured', run 'sudo systemctl restart greetd' and retry" >&2
         exit 1
       fi
