@@ -81,7 +81,8 @@ in
         worktrees.sync = true;
         settings = {
           host = hostName;
-          store.retention_days = 90;
+          # NOTE: no `store.retention_days`: the hub keeps its history for good,
+          # a year of trends needs it (Settings › History says what it costs)
           # NOTE: sessions start with the worktree tools named (CLAUDE.md, "Git")
           knowledge.worktrees = true;
           workspaces.dirs = map (w: "/home/tsandrini/ProjectBundle/${w}") [
