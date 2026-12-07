@@ -82,9 +82,9 @@ in
         settings = {
           host = hostName;
           # NOTE: no `store.retention_days`: the hub keeps its history for good,
-          # a year of trends needs it (Settings › History says what it costs)
-          # NOTE: sessions start with the worktree tools named (CLAUDE.md, "Git")
-          knowledge.worktrees = true;
+          # a year of trends needs it (Settings › Deployment says what it costs)
+          # NOTE: that sessions are told to work in worktrees (CLAUDE.md, "Git") is
+          # set in the panel now: Settings › Knowledge
           workspaces.dirs = map (w: "/home/tsandrini/ProjectBundle/${w}") [
             "meteopress"
             "PesekMudra"
