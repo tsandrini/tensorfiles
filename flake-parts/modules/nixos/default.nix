@@ -89,6 +89,9 @@ in
     services_networking_networkmanager = importApply ./services/networking/networkmanager.nix {
       inherit localFlake;
     };
+    services_networking_resolved = importApply ./services/networking/resolved.nix {
+      inherit localFlake;
+    };
     services_networking_ssh = importApply ./services/networking/ssh.nix {
       inherit localFlake infraVars;
     };

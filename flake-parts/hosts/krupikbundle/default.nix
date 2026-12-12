@@ -203,7 +203,6 @@ in
       ${pkgs.systemd}/bin/resolvectl domain wg-home-tunnel '~home.tsandrini.sh'
     '';
   };
-  services.resolved.enable = true;
   tensorfiles.networking.wireguard-endpoint-watchdog = {
     enable = true;
     interfaces.wg-home-tunnel = {

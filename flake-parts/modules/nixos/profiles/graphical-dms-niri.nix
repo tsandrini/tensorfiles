@@ -123,6 +123,7 @@ in
       tensorfiles = {
         profiles.minimal.enable = _ true;
         services.networking.networkmanager.enable = _ true;
+        services.networking.resolved.enable = _ true;
       };
 
       networking.nftables.enable = _ true;

@@ -34,6 +34,7 @@ in
       tensorfiles = {
         profiles.minimal.enable = _ true;
         services.networking.networkmanager.enable = _ true;
+        services.networking.resolved.enable = _ true;
 
         services.x11.desktop-managers.startx-home-manager.enable = _ true;
       };
