@@ -20,10 +20,11 @@
   ...
 }:
 let
-  pkgs-osu-lazer-bin = import inputs.nixpkgs-osu-lazer-bin {
-    inherit system;
-    config.allowUnfree = true;
-  };
+  # NOTE: only the recipe (version, hash) tracks the osu pin; deps come from the
+  # system pkgs so the FHS env's glibc can load the system mesa
+  osu-lazer-bin =
+    pkgs.callPackage "${inputs.nixpkgs-osu-lazer-bin}/pkgs/by-name/os/osu-lazer-bin/package.nix"
+      { };
   # pkgs-claude-code = import inputs.nixpkgs-claude-code {
   #   inherit system;
   #   config.allowUnfree = true;
@@ -293,7 +294,7 @@ in
     ];
 
     home.packages = [
-      pkgs-osu-lazer-bin.osu-lazer-bin
+      osu-lazer-bin
       pkgs.olympus
       pkgs.keybase-gui # Keybase official GUI
       pkgs.kbfs # Keybase filesystem
