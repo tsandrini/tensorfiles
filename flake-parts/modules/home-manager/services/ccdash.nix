@@ -39,9 +39,6 @@ let
   claudeCodeCfg = config.tensorfiles.hm.programs.claude-code;
   _ = mkOverrideAtHmModuleLevel;
 
-  dmsCheck = isModuleLoadedAndEnabled config "tensorfiles.hm.programs.dank-material-shell";
-  niriCheck = isModuleLoadedAndEnabled config "tensorfiles.hm.programs.niri-flake";
-
   tokenSecret = cfg.hub.tokenSecretPath;
   tokenCheck =
     (isModuleLoadedAndEnabled config "tensorfiles.hm.security.agenix")
@@ -241,23 +238,6 @@ in
         description = "Globs on unit ids that never travel.";
       };
     };
-
-    binds = {
-      dash = mkOption {
-        type = types.str;
-        default = "Mod+C";
-        description = "niri bind toggling the ccdash tab of the DMS dash.";
-      };
-
-      focusWaiting = mkOption {
-        type = types.str;
-        default = "Mod+Shift+C";
-        description = ''
-          niri bind focusing the session that has waited longest on you
-          (permission prompts first).
-        '';
-      };
-    };
   };
 
   imports = [ inputs.ccdash.homeModules.default ];
@@ -316,39 +296,6 @@ in
           command = mkIf ccstatuslineCheck (_ (getExe claudeCodeCfg.statusline.package));
         };
       };
-    })
-    # |----------------------------------------------------------------------| #
-    (mkIf (tokenCheck && dmsCheck) {
-      services.ccdash.dms.enable = _ true;
-    })
-    # |----------------------------------------------------------------------| #
-    (mkIf (tokenCheck && dmsCheck && niriCheck) {
-      programs.niri.settings.binds =
-        let
-          dms =
-            cmd:
-            _ (
-              config.lib.niri.actions.spawn (
-                [
-                  "dms"
-                  "ipc"
-                  "call"
-                ]
-                ++ cmd
-              )
-            );
-        in
-        {
-          "${cfg.binds.dash}".action = dms [
-            "dash"
-            "toggle"
-            "plugin_ccdash"
-          ];
-          "${cfg.binds.focusWaiting}".action = dms [
-            "ccdash"
-            "focusWaiting"
-          ];
-        };
     })
     # |----------------------------------------------------------------------| #
   ]);
