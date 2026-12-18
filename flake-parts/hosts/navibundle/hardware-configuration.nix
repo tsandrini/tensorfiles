@@ -136,6 +136,22 @@ in
     wifi-off
   ];
 
+  # NOTE: QD-OLED backstop, independent of DMS (which owns monitor-off at
+  # 600 s and died unsupervised on 2026-12-18, panel lit for 8 h). Same
+  # inhibitor semantics as DMS, so playing video still keeps the panel on.
+  # Keep the timeout above DMS `acMonitorTimeout` + fade grace.
+  systemd.user.services.oled-idle-backstop = {
+    description = "Power the monitors off after 15 min idle, even without DMS";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${lib.getExe' pkgs.swayidle "swayidle"} -w timeout 900 '${lib.getExe' config.programs.niri.package "niri"} msg action power-off-monitors'";
+      Restart = "always";
+      RestartSec = "5s";
+    };
+  };
+
   hardware = {
     cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
     enableRedistributableFirmware = true;
