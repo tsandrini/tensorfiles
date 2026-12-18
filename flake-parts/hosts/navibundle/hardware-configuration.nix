@@ -137,20 +137,45 @@ in
   ];
 
   # NOTE: QD-OLED backstop, independent of DMS (which owns monitor-off at
-  # 600 s and died unsupervised on 2026-12-18, panel lit for 8 h). Same
-  # inhibitor semantics as DMS, so playing video still keeps the panel on.
-  # Keep the timeout above DMS `acMonitorTimeout` + fade grace.
-  systemd.user.services.oled-idle-backstop = {
-    description = "Power the monitors off after 15 min idle, even without DMS";
-    wantedBy = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart = "${lib.getExe' pkgs.swayidle "swayidle"} -w timeout 900 '${lib.getExe' config.programs.niri.package "niri"} msg action power-off-monitors'";
-      Restart = "always";
-      RestartSec = "5s";
+  # 600 s and died unsupervised on 2026-12-18, panel lit for 8 h). Any key
+  # wakes the panel. Keep the first timeout above DMS `acMonitorTimeout`.
+  systemd.user.services.oled-idle-backstop =
+    let
+      powerOff = "${lib.getExe' config.programs.niri.package "niri"} msg action power-off-monitors";
+      conf = pkgs.writeText "oled-idle-backstop.conf" ''
+        general {
+            # niri owns org.freedesktop.ScreenSaver and applies its inhibits
+            ignore_dbus_inhibit = true
+            ignore_systemd_inhibit = true
+            inhibit_sleep = 0
+        }
+
+        # DMS fallback, same inhibitor semantics: playing video keeps it on
+        listener {
+            timeout = 900
+            on-timeout = ${powerOff}
+        }
+
+        # hard cap: no keyboard/mouse for 3 h, inhibitors ignored
+        # (forgotten video tabs, 2026-11-11 and 2026-11-23)
+        listener {
+            timeout = 10800
+            ignore_inhibit = true
+            on-timeout = ${powerOff}
+        }
+      '';
+    in
+    {
+      description = "Power the monitors off after 15 min idle (3 h even while video plays)";
+      wantedBy = [ "graphical-session.target" ];
+      partOf = [ "graphical-session.target" ];
+      after = [ "graphical-session.target" ];
+      serviceConfig = {
+        ExecStart = "${lib.getExe' pkgs.hypridle "hypridle"} --config ${conf}";
+        Restart = "always";
+        RestartSec = "5s";
+      };
     };
-  };
 
   hardware = {
     cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
