@@ -250,6 +250,7 @@ in
         dmsProfile = "VR";
       };
       programs.dank-calendar.enable = true;
+      programs.printing-3d.enable = true;
       profiles.graphical-dms-niri.enable = true;
       programs.niri-flake = {
         package = inputs.self.packages.${system}.niri-spicy;

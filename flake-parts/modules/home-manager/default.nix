@@ -80,6 +80,7 @@ in
     programs_handoff = importApply ./programs/handoff.nix { inherit localFlake secretsPath; };
     programs_niri-flake = importApply ./programs/niri-flake.nix { inherit localFlake; };
     programs_newsboat = importApply ./programs/newsboat.nix { inherit localFlake; };
+    programs_printing-3d = importApply ./programs/printing-3d.nix { inherit localFlake; };
     programs_pywal = importApply ./programs/pywal.nix { inherit localFlake; };
     programs_shadow-nix = importApply ./programs/shadow-nix.nix { inherit localFlake inputs; };
     programs_shells_zsh = importApply ./programs/shells/zsh { inherit localFlake; };
