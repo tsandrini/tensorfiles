@@ -211,7 +211,7 @@ in
           inputs.nur.modules.nixos.default
         ];
         hostImportArgs = {
-          inherit inputs;
+          inherit inputs infraVars;
         };
       }
     );

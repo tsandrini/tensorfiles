@@ -12,7 +12,7 @@
 # 888   88888888 888  888 "Y8888b. 888  888 888     888    888 888 88888888 "Y8888b.
 # Y88b. Y8b.     888  888      X88 Y88..88P 888     888    888 888 Y8b.          X88
 #  "Y888 "Y8888  888  888  88888P'  "Y88P"  888     888    888 888  "Y8888   88888P'
-{ inputs }:
+{ inputs, infraVars }:
 {
   config,
   pkgs,
@@ -26,6 +26,13 @@ let
     pkgs.callPackage "${inputs.nixpkgs-osu-lazer-bin}/pkgs/by-name/os/osu-lazer-bin/package.nix"
       { };
 
+  # NOTE: ccdash `just live`, one slot per checkout: demo 5180-5229, real 5230-5279
+  ccdashDevServers.allowedTCPPortRanges = [
+    {
+      from = 5180;
+      to = 5279;
+    }
+  ];
 in
 {
   # -----------------
@@ -173,6 +180,11 @@ in
         5174
         43669
       ];
+    };
+    # NOTE: home and WireGuard only, unlike defaultSubnets
+    subnets = {
+      "${infraVars.common.networking.defaultSubnet}" = ccdashDevServers;
+      "${infraVars.common.networking.intranetSubnet}" = ccdashDevServers;
     };
   };
 
