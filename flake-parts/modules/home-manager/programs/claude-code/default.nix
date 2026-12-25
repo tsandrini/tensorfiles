@@ -304,7 +304,7 @@ in
           idleCompaction = _ false;
           tui = _ "fullscreen";
           skipDangerousModePermissionPrompt = _ true;
-          remoteControlAtStartup = _ true;
+          remoteControlAtStartup = _ false;
           skipAutoPermissionPrompt = _ true;
           # NOTE: false = "Ask each time", true = "Switch automatically"
           switchModelsOnFlag = _ false;
