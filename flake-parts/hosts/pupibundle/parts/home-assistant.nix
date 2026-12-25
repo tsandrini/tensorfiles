@@ -65,7 +65,15 @@ in
 
       services.home-assistant = {
         enable = true;
-        package = inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.home-assistant;
+        package = inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.home-assistant.override {
+          # TODO: drop once nixpkgs has 10eb97382 (aiohttp-sse test setting,
+          # needed by mcp_server)
+          packageOverrides = _final: prev: {
+            aiohttp-sse = prev.aiohttp-sse.overridePythonAttrs {
+              pytestFlags = [ "-oasyncio_default_fixture_loop_scope=function" ];
+            };
+          };
+        };
 
         # NOTE: integrations set up in the UI; those named in `config` below
         # are added by the module
@@ -81,8 +89,7 @@ in
           "rpi_power"
           "tplink" # Tapo L530 bulbs, local KLAP API
           "mikrotik" # presence from mikrobundle, read-only API user
-          # TODO broken in nixpkgs: aiohttp-sse tests, fixed on master 2026-12-25
-          # "mcp_server" # /api/mcp for Claude Code, entities exposed to Assist only
+          "mcp_server" # /api/mcp for Claude Code, entities exposed to Assist only
           "switchbot" # Meter Pro CO2, passive BLE on the onboard radio
         ];
 
