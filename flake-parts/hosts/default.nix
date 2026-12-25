@@ -30,8 +30,25 @@ let
     # inputs.lix-module.nixosModules.default
   ];
 
+  ## Temporary workarounds for packages broken in the pinned nixpkgs; drop
+  ## each entry once its fix lands upstream.
+  ##
+  ## # Arguments
+  ## - `prev`: the package set before this overlay.
+  ##
+  ## # Returns
+  ## An attrset of package overrides.
+  nixpkgsFixes = _final: prev: {
+    # TODO: drop once nixpkgs names it `pywalfox`, as its metadata does
+    pywalfox-native = prev.pywalfox-native.overridePythonAttrs { dontCheckPythonMetadata = true; };
+
+    # TODO: drop once its metadata says 0.1.1 (still 0.1.0); drawio builds with it
+    npm-lockfile-fix = prev.npm-lockfile-fix.overridePythonAttrs { dontCheckPythonMetadata = true; };
+  };
+
   sharedOverlays = [
     inputs.nix-topology.overlays.default
+    nixpkgsFixes
   ];
 
   mkHost =

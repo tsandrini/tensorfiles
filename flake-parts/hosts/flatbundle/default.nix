@@ -244,8 +244,7 @@ in
       programs.dank-calendar.enable = true;
       profiles.graphical-dms-niri.enable = true;
       programs.pywal.enable = true;
-      # TODO broken in nixpkgs: package metadata check fails
-      # services.pywalfox-native.enable = true;
+      services.pywalfox-native.enable = true;
 
       profiles.accounts.tsandrini.enable = true;
       security.agenix.enable = true;
@@ -304,8 +303,7 @@ in
       pkgs.kbfs # Keybase filesystem
       pkgs.teams-for-linux # Unofficial Microsoft Teams client for Linux
       pkgs.prismlauncher # Free, open source launcher for Minecraft
-      # TODO broken in nixpkgs: npm-lockfile-fix does not build
-      # pkgs.drawio # Desktop version of draw.io for creating diagrams
+      pkgs.drawio # Desktop version of draw.io for creating diagrams
       pkgs.bitwarden-desktop
       pkgs.darktable # Virtual lighttable and darkroom for photographers
       pkgs.rawtherapee # RAW converter and digital photo processing software

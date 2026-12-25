@@ -168,8 +168,7 @@
     tensorfiles.hm = {
       profiles.graphical-dms-niri.enable = true;
       programs.pywal.enable = true;
-      # TODO broken in nixpkgs: package metadata check fails
-      # services.pywalfox-native.enable = true;
+      services.pywalfox-native.enable = true;
 
       profiles.accounts.tsandrini.enable = true;
       security.agenix.enable = true;
@@ -210,8 +209,7 @@
     ];
 
     home.packages = [
-      # TODO broken in nixpkgs: npm-lockfile-fix does not build
-      # pkgs.drawio # Desktop version of draw.io for creating diagrams
+      pkgs.drawio # Desktop version of draw.io for creating diagrams
       pkgs.bitwarden-desktop
 
       # --- LLM garbage ---

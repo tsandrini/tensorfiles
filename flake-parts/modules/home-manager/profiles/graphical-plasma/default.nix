@@ -78,8 +78,7 @@ in
         };
 
         services = {
-          # TODO broken in nixpkgs: package metadata check fails
-          # pywalfox-native.enable = _ true;
+          pywalfox-native.enable = _ true;
         };
       };
 

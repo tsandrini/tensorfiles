@@ -432,8 +432,7 @@ in
       programs.dank-calendar.enable = true;
       profiles.graphical-dms-niri.enable = true;
       programs.pywal.enable = true;
-      # TODO broken in nixpkgs: package metadata check fails
-      # services.pywalfox-native.enable = true;
+      services.pywalfox-native.enable = true;
 
       profiles.accounts.tsandrini.enable = true;
       security.agenix.enable = true;
@@ -487,8 +486,7 @@ in
 
     home.packages = [
       pkgs.teams-for-linux # Unofficial Microsoft Teams client for Linux
-      # TODO broken in nixpkgs: npm-lockfile-fix does not build
-      # pkgs.drawio # Desktop version of draw.io for creating diagrams
+      pkgs.drawio # Desktop version of draw.io for creating diagrams
       pkgs.bitwarden-desktop
       pkgs.google-clasp # Develop Apps Script Projects locally
 
