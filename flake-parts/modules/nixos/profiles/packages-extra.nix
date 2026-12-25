@@ -51,7 +51,8 @@ in
 
         # --- BASE VCS UTILS ---
         gitu # TUI Git client inspired by Magit
-        commitizen # Tool to create committing rules for projects, auto bump versions, and generate changelogs
+        # TODO broken in nixpkgs: wants deprecated<2, gets 3.0.1
+        # commitizen # Tool to create committing rules for projects, auto bump versions, and generate changelogs
         cz-cli # Commitizen command line utility
         gh # GitHub CLI tool
 
@@ -104,7 +105,8 @@ in
         nixos-shell # Spawns lightweight nixos vms in a shell
         # nh # Yet another nix cli helper
         cachix # Command-line client for Nix binary cache hosting https://cachix.org
-        devenv # Fast, Declarative, Reproducible, and Composable Developer Environments
+        # TODO broken in nixpkgs: its nix 2.35 does not compile
+        # devenv # Fast, Declarative, Reproducible, and Composable Developer Environments
         nixos-anywhere # Install nixos everywhere via ssh
       ];
 

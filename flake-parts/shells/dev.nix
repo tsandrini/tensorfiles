@@ -20,7 +20,7 @@
   deadnix,
   nix-output-monitor,
   nixfmt,
-  commitizen,
+  # commitizen, # TODO broken in nixpkgs: wants deprecated<2, gets 3.0.1
   cz-cli,
   # fh, # TODO error[E0425]: cannot find function `parse` in module `crate::ffi`
   typos,
@@ -55,7 +55,7 @@ mkShell {
   packages =
     (lib.attrValues scripts)
     ++ (lib.optional (dev-process != null) dev-process)
-    ++ (lib.optional (pre-commit != null) pre-commit.settings.enabledPackages)
+    ++ (lib.optionals (pre-commit != null) pre-commit.settings.enabledPackages)
     ++ [
       # -- NIX UTILS --
       nil # Yet another language server for Nix
@@ -65,7 +65,8 @@ mkShell {
       nixfmt # An opinionated formatter for Nix
 
       # -- GIT RELATED UTILS --
-      commitizen # Tool to create committing rules for projects, auto bump versions, and generate changelogs
+      # TODO broken in nixpkgs: wants deprecated<2, gets 3.0.1
+      # commitizen # Tool to create committing rules for projects, auto bump versions, and generate changelogs
       cz-cli # The commitizen command line utility
       # TODO error[E0425]: cannot find function `parse` in module `crate::ffi`
       # fh # The official FlakeHub CLI

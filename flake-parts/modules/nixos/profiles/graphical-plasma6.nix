@@ -142,7 +142,6 @@ in
         enable = _ true;
         alsa.enable = _ true;
         pulse.enable = _ true;
-        jack.enable = _ true;
       };
 
       programs.partition-manager.enable = _ true;

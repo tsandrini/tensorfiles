@@ -54,7 +54,8 @@ in
 
         services = {
           dunst.enable = _ true;
-          pywalfox-native.enable = _ true;
+          # TODO broken in nixpkgs: package metadata check fails
+          # pywalfox-native.enable = _ true;
 
           x11 = {
             picom.enable = _ true;

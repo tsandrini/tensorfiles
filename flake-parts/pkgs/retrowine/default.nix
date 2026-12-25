@@ -20,7 +20,7 @@
   wine,
 }:
 let
-  # NOTE: upstream data race, still in 3.16.28: the host cursor wl_surface is
+  # NOTE: upstream data race, still in 3.17.3: the host cursor wl_surface is
   # destroyed on one thread while the input thread hands it to
   # wl_pointer.set_cursor. Strict compositors (niri) disconnect the client and
   # gamescope abort()s -- on anything that swaps cursors under the pointer,

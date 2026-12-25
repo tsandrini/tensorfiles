@@ -121,7 +121,6 @@ in
       dnsProvider = "wedos";
       dnsResolver = "ns.wedos.net:53";
       environmentFile = config.age.secrets."hosts/${hostName}/wedos-acme-env".path;
-      dnsPropagationCheck = true;
     };
 
     certs."${nginxVars.intranetDomain}" = {
@@ -159,18 +158,7 @@ in
     '';
 
     statusPage = true;
-    virtualHosts.localhost = {
-      serverAliases = [ "127.0.0.1" ];
-      listenAddresses = [ "127.0.0.1" ];
-      locations."/nginx_status" = {
-        extraConfig = ''
-          stub_status on;
-          access_log off;
-          allow 127.0.0.1;
-          deny all;
-        '';
-      };
-    };
+    virtualHosts.localhost.listenAddresses = [ "127.0.0.1" ];
 
     virtualHosts."${nginxVars.primaryDomain}" = mkPublicVhost {
       locations."/" = {

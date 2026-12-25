@@ -54,14 +54,14 @@ in
           pkgs.ghostty.overrideAttrs (old: {
             postPatch = (old.postPatch or "") + ''
               substituteInPlace src/Command.zig --replace-fail \
-                '    if (self.rt_pre_exec) |f| if (f(self)) |exitcode| posix.exit(exitcode);' \
-                '    if (self.rt_pre_exec) |f| if (f(self)) |exitcode| posix.exit(exitcode);
+                '    if (self.rt_pre_exec) |f| if (f(self)) |exitcode| posix.system.exit(exitcode);' \
+                '    if (self.rt_pre_exec) |f| if (f(self)) |exitcode| posix.system.exit(exitcode);
                   if (comptime builtin.os.tag == .linux) _ = linux.syscall3(.close_range, 3, std.math.maxInt(u32), 0);'
-              # NOTE: std.process.Child has no pre-exec hook; 4 = CLOSE_RANGE_CLOEXEC
+              # NOTE: std.process.spawn has no pre-exec hook; 4 = CLOSE_RANGE_CLOEXEC
               substituteInPlace src/os/open.zig --replace-fail \
-                '    try exe.spawn();' \
+                '    const exe = if (comptime build_config.snap)' \
                 '    if (comptime builtin.os.tag == .linux) _ = std.os.linux.syscall3(.close_range, 3, std.math.maxInt(u32), 4);
-                  try exe.spawn();'
+                  const exe = if (comptime build_config.snap)'
             '';
           })
         );

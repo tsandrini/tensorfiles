@@ -217,6 +217,9 @@ in
     '';
   };
 
+  # NOTE: recursive, validating resolver; required by the mailserver
+  services.kresd.enable = true;
+
   mailserver = {
     enable = true;
     stateVersion = 5;

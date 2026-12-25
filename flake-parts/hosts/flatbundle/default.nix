@@ -244,7 +244,8 @@ in
       programs.dank-calendar.enable = true;
       profiles.graphical-dms-niri.enable = true;
       programs.pywal.enable = true;
-      services.pywalfox-native.enable = true;
+      # TODO broken in nixpkgs: package metadata check fails
+      # services.pywalfox-native.enable = true;
 
       profiles.accounts.tsandrini.enable = true;
       security.agenix.enable = true;
@@ -280,9 +281,11 @@ in
     mcp-servers.programs = {
       playwright.enable = true;
       playwright.args = [ "--headless" ];
-      nixos.enable = true;
-      time.enable = true;
-      fetch.enable = true;
+      # TODO broken in nixpkgs: fastmcp test fails
+      # nixos.enable = true;
+      # TODO broken in mcp-servers-nix: package metadata version check fails
+      # time.enable = true;
+      # fetch.enable = true;
       # everything.enable = true;
       # github.enable = true;
     };
@@ -296,11 +299,13 @@ in
     home.packages = [
       osu-lazer-bin
       pkgs.olympus
-      pkgs.keybase-gui # Keybase official GUI
+      # TODO marked insecure in nixpkgs: vendored Electron 39 is EOL
+      # pkgs.keybase-gui # Keybase official GUI
       pkgs.kbfs # Keybase filesystem
       pkgs.teams-for-linux # Unofficial Microsoft Teams client for Linux
       pkgs.prismlauncher # Free, open source launcher for Minecraft
-      pkgs.drawio # Desktop version of draw.io for creating diagrams
+      # TODO broken in nixpkgs: npm-lockfile-fix does not build
+      # pkgs.drawio # Desktop version of draw.io for creating diagrams
       pkgs.bitwarden-desktop
       pkgs.darktable # Virtual lighttable and darkroom for photographers
       pkgs.rawtherapee # RAW converter and digital photo processing software

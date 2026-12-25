@@ -47,7 +47,8 @@ in
         ungoogled-chromium # An open source web browser from Google, with dependencies on Google web services removed
 
         # --- DOCUMENTS & OFFICE ---
-        anki # Spaced repetition flashcard program
+        # TODO broken in nixpkgs: its orjson lock wants the missing meteorjson
+        # anki # Spaced repetition flashcard program
         gnucash # Free software for double entry accounting
         libreoffice # Comprehensive, professional-quality productivity suite, a variant of openoffice.org
         obsidian # A knowledge base that works on top of a local folder of plain text Markdown files
@@ -67,10 +68,12 @@ in
         # vesktop # Alternate client for Discord with Vencord built-in
 
         # --- DATABASES ---
-        mqtt-explorer # An all-round MQTT client that provides a structured topic overview
+        # TODO broken in nixpkgs: build script fails on node 26
+        # mqtt-explorer # An all-round MQTT client that provides a structured topic overview
         mqttui # Terminal client for MQTT
         mqttx # Powerful cross-platform MQTT 5.0 Desktop, CLI, and WebSocket client tools
-        pgadmin4-desktopmode # Administration and development platform for PostgreSQL. Desktop Mode
+        # TODO broken in nixpkgs: flask-principal does not build
+        # pgadmin4-desktopmode # Administration and development platform for PostgreSQL. Desktop Mode
         wireshark # Powerful network protocol analyzer
 
         # --- MULTIMEDIA ---

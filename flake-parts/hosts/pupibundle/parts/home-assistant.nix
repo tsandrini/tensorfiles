@@ -81,7 +81,8 @@ in
           "rpi_power"
           "tplink" # Tapo L530 bulbs, local KLAP API
           "mikrotik" # presence from mikrobundle, read-only API user
-          "mcp_server" # /api/mcp for Claude Code, entities exposed to Assist only
+          # TODO broken in nixpkgs: aiohttp-sse tests, fixed on master 2026-12-25
+          # "mcp_server" # /api/mcp for Claude Code, entities exposed to Assist only
           "switchbot" # Meter Pro CO2, passive BLE on the onboard radio
         ];
 

@@ -74,7 +74,7 @@ in
     pkgs.nvme-cli # NVM-Express user space tooling for Linux
     pkgs.vulkan-tools # Khronos official Vulkan Tools and Utilities
     pkgs.radeontop # Top-like tool for viewing AMD Radeon GPU utilization
-    pkgs.nvtopPackages.amd # (h)top like task monitor for AMD GPUs
+    pkgs.nvtop # (h)top like task monitor for AMD GPUs
 
     # --- gaming ---
     inputs.self.packages.${system}.bbhost # Bloodborne (PS4) translation layer
@@ -284,7 +284,8 @@ in
         };
       };
       programs.pywal.enable = true;
-      services.pywalfox-native.enable = true;
+      # TODO broken in nixpkgs: package metadata check fails
+      # services.pywalfox-native.enable = true;
 
       profiles.accounts.tsandrini.enable = true;
       security.agenix.enable = true;
@@ -325,9 +326,11 @@ in
     mcp-servers.programs = {
       playwright.enable = true;
       playwright.args = [ "--headless" ];
-      nixos.enable = true;
-      time.enable = true;
-      fetch.enable = true;
+      # TODO broken in nixpkgs: fastmcp test fails
+      # nixos.enable = true;
+      # TODO broken in mcp-servers-nix: package metadata version check fails
+      # time.enable = true;
+      # fetch.enable = true;
     };
 
     programs.ssh.includes = [
@@ -339,11 +342,13 @@ in
     home.packages = [
       osu-lazer-bin
       pkgs.olympus
-      pkgs.keybase-gui # Keybase official GUI
+      # TODO marked insecure in nixpkgs: vendored Electron 39 is EOL
+      # pkgs.keybase-gui # Keybase official GUI
       pkgs.kbfs # Keybase filesystem
       pkgs.teams-for-linux # Unofficial Microsoft Teams client for Linux
       pkgs.prismlauncher # Free, open source launcher for Minecraft
-      pkgs.drawio # Desktop version of draw.io for creating diagrams
+      # TODO broken in nixpkgs: npm-lockfile-fix does not build
+      # pkgs.drawio # Desktop version of draw.io for creating diagrams
       pkgs.bitwarden-desktop
       pkgs.darktable # Virtual lighttable and darkroom for photographers
       pkgs.rawtherapee # RAW converter and digital photo processing software
@@ -353,6 +358,7 @@ in
       # --- LLM garbage ---
       # NOTE: claude-code ecosystem CLIs come from tensorfiles.hm.programs.claude-code (extraPackages)
       inputs.llm-agents.packages.${system}.codex # OpenAI Codex CLI
+      inputs.llm-agents.packages.${system}.claude-desktop
     ];
   };
 }

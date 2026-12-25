@@ -63,7 +63,8 @@
 
         # --- VCS ---
         # actionlint.enable = true; # GitHub workflows linting
-        commitizen.enable = true; # Commitizen is release management tool designed for teams.
+        # TODO broken in nixpkgs: wants deprecated<2, gets 3.0.1
+        # commitizen.enable = true; # Commitizen is release management tool designed for teams.
         ripsecrets.enable = true; # A tool to prevent committing secret keys into your source code
       };
     };

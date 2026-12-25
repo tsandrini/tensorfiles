@@ -219,7 +219,6 @@ in
         enable = _ true;
         alsa.enable = _ true;
         pulse.enable = _ true;
-        jack.enable = _ true;
       };
       security.rtkit.enable = _ true; # realtime audio scheduling
 

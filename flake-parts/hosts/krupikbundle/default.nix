@@ -66,7 +66,7 @@ in
     pkgs.smartmontools # Tools for monitoring the health of hard drives
     pkgs.nvme-cli # NVM-Express user space tooling for Linux
     pkgs.vulkan-tools # Khronos official Vulkan Tools and Utilities
-    pkgs.nvtopPackages.nvidia # (h)top like task monitor for NVIDIA GPUs
+    pkgs.nvtop # (h)top like task monitor for NVIDIA GPUs
   ];
 
   # ---------------------
@@ -432,7 +432,8 @@ in
       programs.dank-calendar.enable = true;
       profiles.graphical-dms-niri.enable = true;
       programs.pywal.enable = true;
-      services.pywalfox-native.enable = true;
+      # TODO broken in nixpkgs: package metadata check fails
+      # services.pywalfox-native.enable = true;
 
       profiles.accounts.tsandrini.enable = true;
       security.agenix.enable = true;
@@ -471,9 +472,11 @@ in
     mcp-servers.programs = {
       playwright.enable = true;
       playwright.args = [ "--headless" ];
-      nixos.enable = true;
-      time.enable = true;
-      fetch.enable = true;
+      # TODO broken in nixpkgs: fastmcp test fails
+      # nixos.enable = true;
+      # TODO broken in mcp-servers-nix: package metadata version check fails
+      # time.enable = true;
+      # fetch.enable = true;
     };
 
     programs.ssh.includes = [
@@ -484,7 +487,8 @@ in
 
     home.packages = [
       pkgs.teams-for-linux # Unofficial Microsoft Teams client for Linux
-      pkgs.drawio # Desktop version of draw.io for creating diagrams
+      # TODO broken in nixpkgs: npm-lockfile-fix does not build
+      # pkgs.drawio # Desktop version of draw.io for creating diagrams
       pkgs.bitwarden-desktop
       pkgs.google-clasp # Develop Apps Script Projects locally
 

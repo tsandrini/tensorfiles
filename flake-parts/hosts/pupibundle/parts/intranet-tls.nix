@@ -40,7 +40,6 @@ lib.mkIf (builtins.pathExists wedosEnvFile) {
       dnsProvider = "wedos";
       dnsResolver = "ns.wedos.net:53";
       environmentFile = config.age.secrets."${wedosEnv}".path;
-      dnsPropagationCheck = true;
     };
     certs."${nginxVars.intranetDomain}" = {
       inherit (config.services.nginx) group;

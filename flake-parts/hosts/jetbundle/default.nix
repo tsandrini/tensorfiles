@@ -168,7 +168,8 @@
     tensorfiles.hm = {
       profiles.graphical-dms-niri.enable = true;
       programs.pywal.enable = true;
-      services.pywalfox-native.enable = true;
+      # TODO broken in nixpkgs: package metadata check fails
+      # services.pywalfox-native.enable = true;
 
       profiles.accounts.tsandrini.enable = true;
       security.agenix.enable = true;
@@ -193,9 +194,11 @@
     mcp-servers.programs = {
       playwright.enable = true;
       playwright.args = [ "--headless" ];
-      nixos.enable = true;
-      time.enable = true;
-      fetch.enable = true;
+      # TODO broken in nixpkgs: fastmcp test fails
+      # nixos.enable = true;
+      # TODO broken in mcp-servers-nix: package metadata version check fails
+      # time.enable = true;
+      # fetch.enable = true;
       # everything.enable = true;
       # github.enable = true;
     };
@@ -207,7 +210,8 @@
     ];
 
     home.packages = [
-      pkgs.drawio # Desktop version of draw.io for creating diagrams
+      # TODO broken in nixpkgs: npm-lockfile-fix does not build
+      # pkgs.drawio # Desktop version of draw.io for creating diagrams
       pkgs.bitwarden-desktop
 
       # --- LLM garbage ---

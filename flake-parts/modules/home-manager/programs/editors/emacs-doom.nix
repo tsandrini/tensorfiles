@@ -195,7 +195,8 @@ in
         ## :lang python
         black # The uncompromising Python code formatter
         pipenv # Python Development Workflow for Humans
-        poetry # Python dependency management and packaging made easy
+        # TODO broken in nixpkgs: wants findpython<0.9, fixed on master 2026-12-25
+        # poetry # Python dependency management and packaging made easy
         (python3.withPackages (
           ps: with ps; [
             grip

@@ -93,7 +93,7 @@
         pkgs.writeShellApplication {
           name = "vram-watch";
           runtimeInputs = [
-            pkgs.nvtopPackages.nvidia
+            pkgs.nvtop
             pkgs.jq
             pkgs.libnotify
             pkgs.coreutils

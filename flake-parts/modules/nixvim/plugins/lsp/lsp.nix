@@ -75,7 +75,8 @@ in
             bashls.enable = _ true; # bashls for bash
             biome.enable = _ true; # Biome, Toolchain of the Web
             clangd.enable = _ true; # clangd LSP for C/C++
-            cmake.enable = _ true; # cmake language server
+            # TODO broken in nixpkgs: cmake-format metadata check fails
+            # cmake.enable = _ true; # cmake language server
             cssls.enable = _ true; # cssls for CSS
             dhall_lsp_server.enable = _ true; # dhall-lsp-server for Dhall
             docker_compose_language_service.enable = _ true; # docker-compose-language-service for Docker Compose
@@ -204,42 +205,43 @@ in
             tinymist.enable = _ true; # tinymist for typst
             texlab.enable = _ true; # texlab for LaTeX
 
-            vue_ls = {
-              enable = _ true;
-              extraOptions.init_options = {
-                vue = {
-                  hybridMode = _ false;
-                };
-                tracing = _ true;
-              };
-              settings = {
-                typescript = {
-                  inlayHints = {
-                    enumMemberValues = {
-                      enabled = false;
-                    };
-                    functionLikeReturnTypes = {
-                      enabled = false;
-                    };
-                    propertyDeclarationTypes = {
-                      enabled = false;
-                    };
-                    parameterTypes = {
-                      enabled = false;
-                      suppressWhenArgumentMatchesName = true;
-                    };
-                    variableTypes = {
-                      enabled = false;
-                    };
-                  };
-                };
-              };
-            };
+            # TODO broken in nixpkgs: vue-language-server needs the insecure pnpm 11.27.0
+            # vue_ls = {
+            #   enable = _ true;
+            #   extraOptions.init_options = {
+            #     vue = {
+            #       hybridMode = _ false;
+            #     };
+            #     tracing = _ true;
+            #   };
+            #   settings = {
+            #     typescript = {
+            #       inlayHints = {
+            #         enumMemberValues = {
+            #           enabled = false;
+            #         };
+            #         functionLikeReturnTypes = {
+            #           enabled = false;
+            #         };
+            #         propertyDeclarationTypes = {
+            #           enabled = false;
+            #         };
+            #         parameterTypes = {
+            #           enabled = false;
+            #           suppressWhenArgumentMatchesName = true;
+            #         };
+            #         variableTypes = {
+            #           enabled = false;
+            #         };
+            #       };
+            #     };
+            #   };
+            # };
 
             vtsls = {
               enable = _ true;
               filetypes = [
-                "vue"
+                # "vue"
                 "javascript"
                 "javascriptreact"
                 "javascript.jsx"
@@ -248,20 +250,21 @@ in
                 "typescript.tsx"
               ];
               settings = {
-                vtsls.tsserver.globalPlugins = [
-                  {
-                    name = "@vue/typescript-plugin";
-                    location = "${lib.getBin pkgs.vue-language-server}/lib/language-tools/packages/language-server";
-                    languages = [ "vue" ];
-                  }
-                ];
+                # TODO broken in nixpkgs: vue-language-server needs the insecure pnpm 11.27.0
+                # vtsls.tsserver.globalPlugins = [
+                #   {
+                #     name = "@vue/typescript-plugin";
+                #     location = "${lib.getBin pkgs.vue-language-server}/lib/language-tools/packages/language-server";
+                #     languages = [ "vue" ];
+                #   }
+                # ];
               };
             };
 
             ts_ls = {
               enable = _ true;
               filetypes = [
-                "vue"
+                # "vue"
                 "javascript"
                 "javascriptreact"
                 "javascript.jsx"
@@ -269,14 +272,15 @@ in
                 "typescriptreact"
                 "typescript.tsx"
               ];
-              extraOptions.init_options.plugins = lib.mkForce [
-                {
-                  name = "@vue/typescript-plugin";
-                  location = "${lib.getBin pkgs.vue-language-server}/lib/language-tools/packages/language-server";
-                  languages = [ "vue" ];
-                  configNamespace = "typescript";
-                }
-              ];
+              # TODO broken in nixpkgs: vue-language-server needs the insecure pnpm 11.27.0
+              # extraOptions.init_options.plugins = lib.mkForce [
+              #   {
+              #     name = "@vue/typescript-plugin";
+              #     location = "${lib.getBin pkgs.vue-language-server}/lib/language-tools/packages/language-server";
+              #     languages = [ "vue" ];
+              #     configNamespace = "typescript";
+              #   }
+              # ];
               settings = {
                 typescript = {
                   inlayHints = {

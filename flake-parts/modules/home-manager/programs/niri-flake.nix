@@ -479,6 +479,8 @@ in
         package = _ cfg.package;
         settings = {
           prefer-no-csd = _ true;
+          # NOTE: empty = windows pick their width; unset, niri opens them at 50 %
+          layout.default-column-width = _ { };
           # NOTE: an absolute store path so the include is also seen by the
           # build-time `niri validate`, not only at runtime
           includes = _ (lib.optional hasExtraKdl "${extraKdl}");

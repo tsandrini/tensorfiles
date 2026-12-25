@@ -10,11 +10,11 @@ in niri) and CWaylandInputThread::ThreadFunc abort()s on the dead connection.
 
 Reproduces within seconds with anything that swaps cursors under the pointer:
 InstallShield installers (hourglass), Delphi autorun menus (hand cursor).
-Still present upstream in 3.16.28.
+Still present upstream in 3.17.3.
 
---- a/src/Backends/WaylandBackend.cpp	2026-09-19 15:31:51.905771758 +0200
-+++ b/src/Backends/WaylandBackend.cpp	2026-09-19 15:31:51.951045806 +0200
-@@ -847,6 +847,10 @@
+--- a/src/Backends/WaylandBackend.cpp
++++ b/src/Backends/WaylandBackend.cpp
+@@ -884,6 +884,10 @@
          wl_surface *m_pCursorSurface = nullptr;
          std::shared_ptr<INestedHints::CursorInfo> m_pDefaultCursorInfo;
          wl_surface *m_pDefaultCursorSurface = nullptr;
@@ -25,7 +25,7 @@ Still present upstream in 3.16.28.
      };
      const wl_registry_listener CWaylandBackend::s_RegistryListener =
      {
-@@ -2396,6 +2400,8 @@
+@@ -2482,6 +2486,8 @@
 
      void CWaylandBackend::SetCursorImage( std::shared_ptr<INestedHints::CursorInfo> info )
      {
@@ -34,7 +34,7 @@ Still present upstream in 3.16.28.
          m_pCursorInfo = info;
 
          if ( m_pCursorSurface )
-@@ -2410,6 +2416,8 @@
+@@ -2496,6 +2502,8 @@
      }
      void CWaylandBackend::SetRelativeMouseMode( wl_surface *pSurface, bool bRelative )
      {
@@ -43,12 +43,12 @@ Still present upstream in 3.16.28.
          if ( !m_pPointer )
              return;
 
-@@ -2447,6 +2455,8 @@
+@@ -2533,6 +2541,8 @@
 
      void CWaylandBackend::UpdateCursor()
      {
 +        std::scoped_lock lock{ m_CursorLock };
 +
-         bool bUseHostCursor = false;
-
-         if ( !m_pPointer )
+         // Skip if we don't have a pointer or if the pointer isn't over a gamescope plane (libdecor frame)
+         if ( !m_pPointer || !m_bMouseEntered )
+             return;

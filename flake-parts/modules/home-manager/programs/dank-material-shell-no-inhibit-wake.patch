@@ -8,21 +8,20 @@ monitors on with nobody there; niri already wakes on real input by itself.
 - monitorOffMonitor no longer requests power-on
 - postLockMonitorOffMonitor ignores inhibitors: a locked screen goes dark
   whatever is playing behind it
-- lockWakeMonitor runs whenever DMS powered the monitors off (upstream
-  22fa08f0f + 14de920cd) and is the only path that clears monitorsOff
+
+Upstream's wakeMonitor stays the only path that clears monitorsOff.
 
 Applied to the installed tree in postInstall: `src` is `./core`, so `patches`
-never reaches the QML. Drop the lockWakeMonitor hunks on a bump past 14de920cd
-(upstream renames it to wakeMonitor).
+never reaches the QML.
 
 --- a/quickshell/Services/IdleService.qml
 +++ b/quickshell/Services/IdleService.qml
-@@ -89,10 +89,11 @@
+@@ -127,10 +127,11 @@
                      root.requestMonitorOff();
                  }
              } else {
 +                // NOTE: never a wake path, isIdle also drops when an inhibitor
-+                // appears. Real input wakes niri itself, see lockWakeMonitor.
++                // appears. Real input wakes niri itself, see wakeMonitor.
                  if (SettingsData.fadeToDpmsEnabled) {
                      root.cancelFadeToDpms();
                  }
@@ -30,7 +29,7 @@ never reaches the QML. Drop the lockWakeMonitor hunks on a bump past 14de920cd
              }
          }
      }
-@@ -100,16 +101,14 @@
+@@ -138,16 +139,14 @@
      IdleMonitor {
          id: postLockMonitorOffMonitor
          timeout: root.postLockMonitorTimeout > 0 ? root.postLockMonitorTimeout : 86400
@@ -49,21 +48,3 @@ never reaches the QML. Drop the lockWakeMonitor hunks on a bump past 14de920cd
 -            }
          }
      }
-
-@@ -148,14 +147,14 @@
-         }
-     }
-
--    // Wakes monitors powered off by the "power off monitors on lock" path.
-     // Lock.qml's own wake handlers sit outside the session-lock surface and
-     // never receive input, so wake on input via seat-level idle-notify instead.
-+    // Ignores inhibitors: the only path that clears monitorsOff.
-     IdleMonitor {
-         id: lockWakeMonitor
-         timeout: 1
-         respectInhibitors: false
--        enabled: root.enabled && root.isShellLocked && root.monitorsOff && (SettingsData.lockScreenPowerOffMonitorsOnLock || root.lockPowerOffRequested)
-+        enabled: root.enabled && root.monitorsOff
-         onIsIdleChanged: {
-             if (!enabled)
-                 return;

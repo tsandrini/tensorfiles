@@ -106,6 +106,9 @@ in
         };
       };
 
+      # NOTE: the dms niri module branches on it, null (niri-flake default) fails
+      programs.niri.settings.layout.border.enable = _ false;
+
       tensorfiles.hm.programs.niri-flake.hdr.dmsOutputsFile =
         _ "${config.xdg.configHome}/niri/dms/outputs.kdl";
     })
