@@ -234,11 +234,6 @@ in
           "${infraVars.hosts.${host}.address}:${
             toString infraVars.hosts.${host}.services.prometheus.exporters.${service}.port
           }";
-        mkAnubisTarget =
-          host: virtualHost:
-          "${infraVars.hosts.${host}.address}:${
-            toString infraVars.hosts.${host}.services.nginx.virtualHosts.${virtualHost}.anubisMetricsPort
-          }";
       in
       [
         {
@@ -354,16 +349,11 @@ in
         }
         {
           job_name = "anubis";
-          static_configs = [
-            {
-              targets = [
-                (mkAnubisTarget "blehbundle" "immutable-insights")
-                (mkAnubisTarget "blehbundle" "pgadmin")
-                (mkAnubisTarget "blehbundle" "grafana")
-                (mkAnubisTarget "blehbundle" "forgejo")
-              ];
-            }
-          ];
+          # NOTE: anubis binds its metrics to loopback on this very host
+          static_configs = lib.mapAttrsToList (name: instance: {
+            targets = [ instance.settings.METRICS_BIND ];
+            labels.anubis_instance = name;
+          }) (lib.filterAttrs (_: instance: instance.enable) config.services.anubis.instances);
         }
       ]
       ++ lib.optional haCheck {

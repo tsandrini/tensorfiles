@@ -31,6 +31,9 @@ let
 
   cfg = config.tensorfiles.profiles.with-base-monitoring-exports;
   _ = mkOverrideAtProfileLevel;
+
+  monitoringHost = infraVars.common.services.monitoring.host;
+  monitoringVars = infraVars.hosts.${monitoringHost};
 in
 {
   options.tensorfiles.profiles.with-base-monitoring-exports = {
@@ -53,8 +56,9 @@ in
       clientUrl = mkOption {
         type = types.str;
         default = "http://${
-          if hostName == "remotebundle" then "localhost" else infraVars.hosts."remotebundle".wgAddress
-        }:${toString infraVars.hosts."remotebundle".services.loki.server.http_port}/loki/api/v1/push";
+          if hostName == monitoringHost then "localhost" else monitoringVars.wgAddress
+        }:${toString monitoringVars.services.loki.server.http_port}/loki/api/v1/push";
+        defaultText = lib.literalMD "Loki on `infraVars.common.services.monitoring.host`, over WireGuard";
         description = ''
           The URL of the Loki server to which Alloy will send logs.
         '';
@@ -97,7 +101,10 @@ in
   config = mkIf cfg.enable (mkMerge [
     # |----------------------------------------------------------------------| #
     (mkIf cfg.alloy.enable {
-      services.alloy.enable = _ true;
+      services.alloy = {
+        enable = _ true;
+        extraFlags = _ [ "--disable-reporting" ];
+      };
 
       environment.etc."alloy/config.alloy".text = ''
         loki.relabel "journal" {

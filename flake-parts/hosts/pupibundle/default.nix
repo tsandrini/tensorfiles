@@ -321,4 +321,10 @@ in
       # unbound.host = "tcp://localhost:${toString config.services.unbound.settings.server.port}";
     };
   };
+
+  # NOTE: its FTL connection dies with an FTL restart and every scrape then times out
+  systemd.services.prometheus-pihole-exporter = {
+    after = [ "pihole-ftl.service" ];
+    partOf = [ "pihole-ftl.service" ];
+  };
 }

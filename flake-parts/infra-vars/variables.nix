@@ -45,6 +45,10 @@ _: rec {
       openssh = {
         defaultPort = 2222;
       };
+      monitoring = {
+        # NOTE: runs Loki/Prometheus/Grafana, every Alloy pushes here
+        host = "blehbundle";
+      };
       prometheus = {
         defaultPort = 9090;
         exporters = {
