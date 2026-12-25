@@ -19,6 +19,7 @@
 }:
 {
   config,
+  lib,
   system,
   hostName,
   ...
@@ -130,6 +131,15 @@ in
       reloadServices = [ "nginx.service" ];
     };
   };
+
+  # NOTE: Wedos' WAPI refuses this host's IPv6 (error 2051) even though it is
+  # allowlisted; IPv4 only, same as pupibundle's intranet-tls.nix
+  systemd.services."acme-order-renew-${nginxVars.intranetDomain}".serviceConfig.RestrictAddressFamilies =
+    lib.mkForce [
+      "AF_INET"
+      "AF_NETLINK"
+      "AF_UNIX"
+    ];
 
   services.nginx = {
     enable = true;
