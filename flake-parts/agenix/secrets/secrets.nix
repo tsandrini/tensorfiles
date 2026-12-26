@@ -22,17 +22,6 @@ let
   navibundle = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID4CsU0/G4Qv5YXPfII/7cfXHoUxGmnCDXJKQjkIa0g3 root@navibundle";
   krupikbundle = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII2uNUIA6VhPU2kjkK5dNOPzs9ic0oO0Bf5qHGJjzPRq root@krupikbundle";
 
-  hosts = [
-    spinorbundle
-    jetbundle
-    remotebundle
-    flatbundle
-    pupibundle
-    blehbundle
-    navibundle
-    krupikbundle
-  ];
-
   tsandrini = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDWrK27cm+rAVKuwDjlJgCuy8Rftg2YOALwtnu7z3Ox1 tsandrini";
   # krupikbundle's own user identity: the box is not mine, the personal key
   # never lives there, so its HM secrets are encrypted to this key instead
@@ -43,7 +32,15 @@ in
   # ----------
   # | COMMON |
   # ----------
-  "common/nix-conf-global-access-tokens.age".publicKeys = hosts ++ users;
+  # nix.conf snippet with a permissionless GitHub token, workstations only
+  "common/nix-access-tokens.age".publicKeys = [
+    spinorbundle
+    jetbundle
+    flatbundle
+    navibundle
+    krupikbundle
+  ]
+  ++ users;
   # claude-code read-only workspace tokens, sourced by workspace .envrc
   "common/claude-code-meteopress-meta-envfile.age".publicKeys = [
     flatbundle

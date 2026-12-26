@@ -103,6 +103,11 @@ in
 
     security.agenix.enable = true;
 
+    misc.nix.accessTokens = {
+      enable = true;
+      user = "tsandrini";
+    };
+
     # Quest 3 PC VR streaming
     services.wivrn = {
       enable = true;

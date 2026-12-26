@@ -91,6 +91,12 @@ in
     };
 
     security.agenix.enable = true;
+
+    misc.nix.accessTokens = {
+      enable = true;
+      user = "tsandrini";
+    };
+
     networking.ssh-aliases.enable = true;
 
     services.backup.restic.admin = {

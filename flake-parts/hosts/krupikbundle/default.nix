@@ -95,6 +95,11 @@ in
 
     security.agenix.enable = true;
 
+    misc.nix.accessTokens = {
+      enable = true;
+      user = "tsandrini";
+    };
+
     # backup admin like flatbundle/navibundle (owner's call 2026-10-29): the
     # full-access Storage Box key + repository passwords live here for `backupctl`
     services.backup.restic.admin = {

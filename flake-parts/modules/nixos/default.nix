@@ -27,7 +27,10 @@ in
 {
   flake.nixosModules = {
     # -- misc --
-    misc_nix = importApply ./misc/nix.nix { inherit inputs localFlake; };
+    misc_nix = importApply ./misc/nix.nix {
+      inherit inputs localFlake;
+      inherit (config.agenix) secretsPath;
+    };
     misc_remote-builders = importApply ./misc/remote-builders.nix {
       inherit localFlake infraVars;
       inherit (config.agenix) secretsPath pubkeys;

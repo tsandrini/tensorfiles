@@ -53,6 +53,11 @@
 
     security.agenix.enable = true;
 
+    misc.nix.accessTokens = {
+      enable = true;
+      user = "tsandrini";
+    };
+
     # Use the `nh` garbage collect to also collect .direnv and XDG profiles
     # roots instead of the default ones.
     tasks.nix-garbage-collect.enable = false;

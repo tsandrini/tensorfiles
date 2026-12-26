@@ -12,7 +12,11 @@
 # 888   88888888 888  888 "Y8888b. 888  888 888     888    888 888 88888888 "Y8888b.
 # Y88b. Y8b.     888  888      X88 Y88..88P 888     888    888 888 Y8b.          X88
 #  "Y888 "Y8888  888  888  88888P'  "Y88P"  888     888    888 888  "Y8888   88888P'
-{ localFlake, inputs }:
+{
+  localFlake,
+  inputs,
+  secretsPath,
+}:
 {
   config,
   pkgs,
@@ -25,11 +29,16 @@ let
     mkMerge
     mkBefore
     mkEnableOption
+    mkOption
+    types
     ;
-  inherit (localFlake.lib.modules) mkOverrideAtModuleLevel;
+  inherit (localFlake.lib.modules) mkOverrideAtModuleLevel isModuleLoadedAndEnabled;
+  inherit (localFlake.lib.options) mkAgenixEnableOption;
 
   cfg = config.tensorfiles.misc.nix;
   _ = mkOverrideAtModuleLevel;
+
+  agenixCheck = (isModuleLoadedAndEnabled config "tensorfiles.security.agenix") && cfg.agenix.enable;
 
   substituters = [
     "https://cache.nixos.org"
@@ -53,6 +62,43 @@ in
       Enables NixOS module that configures/handles defaults regarding nix
       language & nix package manager.
     '';
+
+    agenix = {
+      enable = mkAgenixEnableOption;
+    };
+
+    accessTokens = {
+      enable = mkEnableOption ''
+        Includes an agenix secret with `access-tokens` in the system wide
+        nix.conf, so that every nix command of `user` (and of root) talks to
+        GitHub authenticated: 5000 API requests per hour instead of 60.
+
+        The secret is a nix.conf snippet:
+        `access-tokens = github.com=github_pat_...`
+
+        Use a fine-grained token limited to public repositories, without any
+        permissions: everything running as `user` can read it. An expired or
+        revoked token breaks all GitHub fetches with HTTP error 401.
+      '';
+
+      user = mkOption {
+        type = types.str;
+        example = "tsandrini";
+        description = ''
+          User owning the decrypted secret. Nix reads it with the privileges of
+          whoever runs the command and silently skips it when it cannot.
+        '';
+      };
+
+      secretsPath = mkOption {
+        type = types.str;
+        default = "common/nix-access-tokens";
+        description = ''
+          Path of the secret relative to the agenix secrets directory, without
+          the `.age` extension.
+        '';
+      };
+    };
   };
 
   config = mkIf cfg.enable (mkMerge [
@@ -94,6 +140,17 @@ in
         '';
       };
     }
+    # |----------------------------------------------------------------------| #
+    (mkIf (cfg.accessTokens.enable && agenixCheck) {
+      age.secrets.${cfg.accessTokens.secretsPath} = {
+        file = _ (secretsPath + "/${cfg.accessTokens.secretsPath}.age");
+        owner = _ cfg.accessTokens.user;
+      };
+
+      nix.extraOptions = ''
+        !include ${config.age.secrets.${cfg.accessTokens.secretsPath}.path}
+      '';
+    })
     # |----------------------------------------------------------------------| #
   ]);
 
