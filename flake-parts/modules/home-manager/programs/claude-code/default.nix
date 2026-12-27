@@ -251,6 +251,20 @@ in
       };
     };
 
+    bundledHarness.enable = mkOption {
+      type = types.bool;
+      default = !isModuleLoadedAndEnabled config "tensorfiles.hm.services.ccdash";
+      defaultText = literalExpression "!config.tensorfiles.hm.services.ccdash.enable";
+      description = ''
+        Whether the instructions and skills bundled in `config/`
+        (`CLAUDE.md`, `rules/`, `skills/`) are written to `~/.claude`.
+
+        Off on a machine that runs ccdash: there they come from its hub
+        (Harness in the panel), whose collector never writes over a file
+        that is already in place.
+      '';
+    };
+
     mutableContextPath = mkOption {
       type = types.nullOr types.str;
       default = null;
@@ -259,7 +273,7 @@ in
         When set, `~/.claude/CLAUDE.md` becomes an out-of-store symlink,
         so edits apply immediately without a rebuild. When null, the
         bundled `config/CLAUDE.md` is served from the nix store instead
-        (edits then require a rebuild).
+        (edits then require a rebuild), if `bundledHarness.enable` is set.
       '';
     };
   };
@@ -272,13 +286,13 @@ in
         package = _ llmPkgs.claude-code;
         enableMcpIntegration = _ true;
 
-        context = mkIf (cfg.mutableContextPath == null) (_ ./config/CLAUDE.md);
+        context = mkIf (cfg.bundledHarness.enable && cfg.mutableContextPath == null) (_ ./config/CLAUDE.md);
 
-        rules = {
+        rules = mkIf cfg.bundledHarness.enable {
           harness-conventions = _ ./config/rules/harness-conventions.md;
         };
 
-        skills = _ ./config/skills;
+        skills = mkIf cfg.bundledHarness.enable (_ ./config/skills);
 
         settings = {
           env = {
