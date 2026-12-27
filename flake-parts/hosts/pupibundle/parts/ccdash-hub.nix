@@ -85,11 +85,6 @@ in
           # a year of trends needs it (Settings › Deployment says what it costs)
           # NOTE: that sessions are told to work in worktrees (CLAUDE.md, "Git") is
           # set in the panel now: Settings › Knowledge
-          workspaces.dirs = map (w: "/home/tsandrini/ProjectBundle/${w}") [
-            "meteopress"
-            "PesekMudra"
-            "tsandrini"
-          ];
           push.subject = "mailto:${infraVars.common.contacts.securityEmail}";
           # NOTE: vila VLAN 31 is no network of the hub's; mikrobundle routes this
           # one /32 (UDP/9 from here only) into the vila site tunnel, the vila
