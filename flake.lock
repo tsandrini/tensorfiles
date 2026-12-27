@@ -161,11 +161,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1798229099,
-        "narHash": "sha256-7XcGrD7mOGWO/gFKB8aqRbd1Qr/a6bUUC7ObhUYXWEw=",
+        "lastModified": 1798326482,
+        "narHash": "sha256-pQckREx+Vdnzw620CRnh8SRgj2xqSGX2gnmbTUGLhNA=",
         "owner": "tsandrini",
         "repo": "ccdash",
-        "rev": "343b576a13391eaf0e3d330ed6458891a881b97e",
+        "rev": "fe4c6750e47938186eeb8af60d11b0033453349f",
         "type": "github"
       },
       "original": {
