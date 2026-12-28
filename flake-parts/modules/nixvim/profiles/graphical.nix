@@ -44,6 +44,7 @@ in
 
           # editor.obsidian.enable = _ true;
           editor.leetcode.enable = _ true;
+          editor.strudel.enable = _ true;
           # editor.image.enable = _ true;
         };
       };

@@ -68,6 +68,10 @@ in
       inherit (inputs) leetcode-nvim;
       inherit localFlake;
     };
+    plugins_editor_strudel = importApply ./plugins/editor/strudel.nix {
+      inherit (inputs) strudel-nvim;
+      inherit localFlake;
+    };
     plugins_editor_obsidian = importApply ./plugins/editor/obsidian.nix { inherit localFlake; };
     plugins_editor_bufferline = importApply ./plugins/editor/bufferline.nix { inherit localFlake; };
     plugins_editor_buffer-manager = importApply ./plugins/editor/buffer-manager.nix {

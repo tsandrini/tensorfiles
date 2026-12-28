@@ -89,6 +89,10 @@
       url = "github:kawre/leetcode.nvim";
       flake = false;
     };
+    strudel-nvim = {
+      url = "github:gruvw/strudel.nvim";
+      flake = false;
+    };
     nvim-base46 = {
       url = "github:AvengeMedia/base46";
       flake = false;

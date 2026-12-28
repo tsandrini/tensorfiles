@@ -2657,6 +2657,7 @@
         "pt-pc-src": "pt-pc-src",
         "shadow-nix": "shadow-nix",
         "smithay-spicy-src": "smithay-spicy-src",
+        "strudel-nvim": "strudel-nvim",
         "systems": "systems_15",
         "vpsadminos": "vpsadminos"
       }
@@ -2691,6 +2692,22 @@
         "owner": "losnoco",
         "ref": "spicy-master",
         "repo": "smithay",
+        "type": "github"
+      }
+    },
+    "strudel-nvim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1775781738,
+        "narHash": "sha256-qMcZYfQQiFWc+4gie4HncyL5+WJl3ojy+zB1dXlCrgA=",
+        "owner": "gruvw",
+        "repo": "strudel.nvim",
+        "rev": "3a7e62c9048a318281328ad08d6269e50b884cd3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "gruvw",
+        "repo": "strudel.nvim",
         "type": "github"
       }
     },
