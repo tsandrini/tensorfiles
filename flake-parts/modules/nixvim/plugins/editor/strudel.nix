@@ -30,6 +30,24 @@ let
 
   cfg = config.tensorfiles.nixvim.plugins.editor.strudel;
 
+  # What strudel.cc completes from, and the sound maps it loads
+  strudel-reference = pkgs.fetchzip {
+    url = "https://registry.npmjs.org/@strudel/reference/-/reference-1.2.2.tgz";
+    hash = "sha256-t788yDBVnSz983Vg+uLut2ruPe9JznNRNb+mp1GArpA=";
+  };
+  strudel-sounds = pkgs.fetchgit {
+    url = "https://codeberg.org/uzu/strudel.git";
+    rev = "b65e402426a1f95ee460d12dfd3f9b61c5793eaa";
+    hash = "sha256-eqkxJ84fPNLMoMTDEuoJJmuDJNpXEcR2KqIz/YheI4U=";
+    sparseCheckout = [
+      "website/public"
+      "packages/soundfonts"
+    ];
+  };
+  reference-data = pkgs.runCommand "strudel-reference-data.json" { } ''
+    ${getExe cfg.nodejsPackage} ${./strudel/build-data.mjs} ${strudel-reference} ${strudel-sounds} > $out
+  '';
+
   strudel-nvim-built = pkgs.buildNpmPackage {
     pname = "strudel.nvim-src";
     version = strudel-nvim.shortRev or "unstable";
@@ -41,9 +59,13 @@ let
     env.PUPPETEER_SKIP_DOWNLOAD = "1";
     dontNpmBuild = true;
 
+    # NOTE: edits get lost when neovim sends a cursor move along with them
+    patches = [ ./strudel/stdin-framing.patch ];
+
     postPatch = ''
       substituteInPlace lua/strudel/init.lua \
-        --replace-fail '"node "' '"${getExe cfg.nodejsPackage} "'
+        --replace-fail '"node "' '"${getExe cfg.nodejsPackage} "' \
+        --replace-fail 'vim.bo.filetype = "javascript"' 'vim.bo.filetype = "strudel"'
     '';
 
     installPhase = ''
@@ -88,11 +110,25 @@ in
         })
       ];
 
+      # NOTE: a filetype of its own keeps the typescript servers and prettier away
+      plugins.treesitter.languageRegister.javascript = [ "strudel" ];
+
+      extraFiles = {
+        "ftplugin/strudel.lua".text = ''
+          vim.bo.commentstring = "// %s"
+        '';
+        "lua/strudel_reference/init.lua".source = ./strudel/reference.lua;
+        "lua/strudel_reference/data.json".source = reference-data;
+      };
+
       extraConfigLua = ''
         require("strudel").setup({
           browser_exec_path = "${getExe cfg.browserPackage}",
           update_on_save = true,
+          -- NOTE: the maximised panel covers the code, and with it all visuals
+          ui = { maximise_menu_panel = false },
         })
+        require("strudel_reference").setup()
       '';
     }
     # |----------------------------------------------------------------------| #

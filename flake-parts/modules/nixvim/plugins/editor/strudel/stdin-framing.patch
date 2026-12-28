@@ -1,0 +1,15 @@
+--- a/js/launch.js
++++ b/js/launch.js
+@@ -240,5 +240,9 @@
+ // Handle messages from Neovim
+-process.stdin.on("data", (data) => {
+-    const message = data.toString().trim();
+-    eventQueue.push(message);
++// A chunk may hold several messages, or end in the middle of one
++let pendingInput = "";
++process.stdin.setEncoding("utf8");
++process.stdin.on("data", (chunk) => {
++    const messages = (pendingInput + chunk).split("\n");
++    pendingInput = messages.pop();
++    eventQueue.push(...messages.filter((message) => message !== ""));
+     processEventQueue();
