@@ -250,32 +250,6 @@ in
         '';
       };
     };
-
-    bundledHarness.enable = mkOption {
-      type = types.bool;
-      default = !isModuleLoadedAndEnabled config "tensorfiles.hm.services.ccdash";
-      defaultText = literalExpression "!config.tensorfiles.hm.services.ccdash.enable";
-      description = ''
-        Whether the instructions and skills bundled in `config/`
-        (`CLAUDE.md`, `rules/`, `skills/`) are written to `~/.claude`.
-
-        Off on a machine that runs ccdash: there they come from its hub
-        (Harness in the panel), whose collector never writes over a file
-        that is already in place.
-      '';
-    };
-
-    mutableContextPath = mkOption {
-      type = types.nullOr types.str;
-      default = null;
-      description = ''
-        Absolute path to `CLAUDE.md` inside a live checkout of this repo.
-        When set, `~/.claude/CLAUDE.md` becomes an out-of-store symlink,
-        so edits apply immediately without a rebuild. When null, the
-        bundled `config/CLAUDE.md` is served from the nix store instead
-        (edits then require a rebuild), if `bundledHarness.enable` is set.
-      '';
-    };
   };
 
   config = mkIf cfg.enable (mkMerge [
@@ -285,14 +259,6 @@ in
         enable = _ true;
         package = _ llmPkgs.claude-code;
         enableMcpIntegration = _ true;
-
-        context = mkIf (cfg.bundledHarness.enable && cfg.mutableContextPath == null) (_ ./config/CLAUDE.md);
-
-        rules = mkIf cfg.bundledHarness.enable {
-          harness-conventions = _ ./config/rules/harness-conventions.md;
-        };
-
-        skills = mkIf cfg.bundledHarness.enable (_ ./config/skills);
 
         settings = {
           env = {
@@ -457,13 +423,6 @@ in
           ];
         };
       };
-
-      # NOTE: upstream `context` sends non-`isPath` values to home.file
-      # `.text`; mkOutOfStoreSymlink yields a derivation -> wire `.source`
-      home.file.".claude/CLAUDE.md" = mkIf (cfg.mutableContextPath != null) {
-        source = config.lib.file.mkOutOfStoreSymlink cfg.mutableContextPath;
-      };
-
     }
     # |----------------------------------------------------------------------| #
     (mkIf config.programs.git.enable {
