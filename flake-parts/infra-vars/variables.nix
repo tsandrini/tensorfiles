@@ -103,6 +103,16 @@ _: rec {
       wgAddress = "10.0.33.10";
     };
     # ----------------------------------
+    # OpenWrt (TP-Link Archer C6 v3.20), not a NixOS host
+    "tpbundle" = {
+      # NOTE: static DHCP lease on mikrobundle for 60:a4:b7:00:d1:89
+      address = "10.10.0.2";
+      ssh = {
+        port = 22;
+        user = "root";
+      };
+    };
+    # ----------------------------------
     "remotebundle" =
       let
         address = "localhost";
